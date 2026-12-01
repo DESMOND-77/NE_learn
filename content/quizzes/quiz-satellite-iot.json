@@ -1,0 +1,106 @@
+{
+  "id": "quiz-satellite-iot",
+  "title": "Quiz — Satellite, antennes et réseaux IoT",
+  "courseId": "satellite-iot",
+  "level": 4,
+  "duration": "10–15 min",
+  "passingPercent": 70,
+  "questions": [
+    {
+      "id": "quiz-satellite-iot-q1",
+      "type": "single",
+      "prompt": "Le gain en dBi compare une antenne à :",
+      "answer": 0,
+      "explanation": "Le dBi est un gain relatif à une antenne isotrope.",
+      "reasoning": "Identifier la référence du gain.",
+      "pitfalls": "Le dBm est référencé à 1 mW, pas le dBi.",
+      "courseRef": "satellite-iot",
+      "topic": "satellite iot",
+      "options": [
+        "Une antenne isotrope idéale",
+        "Une puissance de 1 mW",
+        "Une fibre optique"
+      ]
+    },
+    {
+      "id": "quiz-satellite-iot-q2",
+      "type": "boolean",
+      "prompt": "La perte en espace libre tient compte automatiquement des obstacles et de la pluie.",
+      "answer": false,
+      "explanation": "Le modèle espace libre exclut ces effets.",
+      "reasoning": "Vérifier les hypothèses avant d’appliquer le résultat.",
+      "pitfalls": "Ne pas confondre calcul idéal et étude de site.",
+      "courseRef": "satellite-iot",
+      "topic": "satellite iot"
+    },
+    {
+      "id": "quiz-satellite-iot-q3",
+      "type": "multiple",
+      "prompt": "Quels critères influencent le choix d’une liaison IoT ?",
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "Autonomie, portée et débit influencent l’architecture.",
+      "reasoning": "Partir des contraintes mesurables du service.",
+      "pitfalls": "Une caractéristique cosmétique ne dimensionne pas le lien.",
+      "courseRef": "satellite-iot",
+      "topic": "satellite iot",
+      "options": [
+        "Autonomie",
+        "Portée",
+        "Débit requis",
+        "Couleur du boîtier"
+      ]
+    },
+    {
+      "id": "quiz-satellite-iot-q4",
+      "type": "single",
+      "prompt": "Quel segment est situé entre un satellite et la station sol ?",
+      "answer": 0,
+      "explanation": "Les liaisons montantes et descendantes sont radio.",
+      "reasoning": "Identifier les segments sol et spatial.",
+      "pitfalls": "Le satellite n’est pas relié au sol par un câble Ethernet.",
+      "courseRef": "satellite-iot",
+      "topic": "satellite iot",
+      "options": [
+        "Liaison radio",
+        "Base de données locale uniquement",
+        "Câble Ethernet direct permanent"
+      ]
+    },
+    {
+      "id": "quiz-satellite-iot-q5",
+      "type": "boolean",
+      "prompt": "Une constellation LEO évite tout besoin de gérer la mobilité.",
+      "answer": false,
+      "explanation": "Les passages entre satellites et leur mouvement imposent une gestion adaptée.",
+      "reasoning": "Un satellite LEO se déplace par rapport au sol.",
+      "pitfalls": "Ne pas attribuer un comportement géostationnaire à une orbite basse.",
+      "courseRef": "satellite-iot",
+      "topic": "satellite iot"
+    },
+    {
+      "id": "quiz-satellite-iot-q6",
+      "type": "multiple",
+      "prompt": "Quelles mesures renforcent un parc IoT ?",
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "Identités, mises à jour et gestion de clés réduisent les risques.",
+      "reasoning": "Couvrir le cycle de vie et les accès.",
+      "pitfalls": "Un secret public partagé est une mauvaise pratique.",
+      "courseRef": "satellite-iot",
+      "topic": "satellite iot",
+      "options": [
+        "Identités propres",
+        "Mises à jour authentifiées",
+        "Protection des clés",
+        "Mot de passe identique public"
+      ]
+    }
+  ]
+}

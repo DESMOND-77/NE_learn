@@ -35,7 +35,7 @@ Types de blocs disponibles dans une leçon :
 | `code` | Commandes / configuration (avec légende) |
 | `note` | Encadré info / astuce / attention |
 | `formula` | Formule mathématique commentée |
-| `interactive` | Composant interactif (`osi-explorer`, `encapsulation`, `subnet-visualizer`, `signal-lab`, `sampling-lab`, `modulation-lab`, `vlan-visualizer`, `protocol-sequence`) |
+| `interactive` | Composant interactif (`osi-explorer`, `encapsulation`, `subnet-visualizer`, `signal-lab`, `sampling-lab`, `modulation-lab`, `vlan-visualizer`, `protocol-sequence`, `link-budgets`, `advanced-modulation`, `engineering-calculators`, `mpls-lab`) |
 | `quiz-link` | Renvoi vers le quiz du cours |
 | `lab-link` | Renvoi vers un laboratoire |
 

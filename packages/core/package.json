@@ -11,6 +11,9 @@
     "./numeration": "./src/numeration.js",
     "./telecom": "./src/telecom.js",
     "./quiz": "./src/quiz.js",
-    "./progress": "./src/progress.js"
+    "./progress": "./src/progress.js",
+    "./link-budget": "./src/link-budget.js",
+    "./engineering": "./src/engineering.js",
+    "./mpls": "./src/mpls.js"
   }
 }

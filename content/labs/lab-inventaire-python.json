@@ -1,0 +1,176 @@
+{
+  "id": "lab-inventaire-python",
+  "title": "TP avancé — Valider un inventaire avec Python",
+  "level": 3,
+  "difficulty": "Avancé",
+  "theme": "Automatisation réseau",
+  "duration": "90–120 min",
+  "tools": [
+    "Python 3"
+  ],
+  "summary": "Exécuter un contrôle local, corriger des données et comparer les codes de retour.",
+  "objectives": [
+    "Valider un fichier JSON et des adresses IPv4",
+    "Détecter doublons et champs manquants",
+    "Documenter une correction reproductible"
+  ],
+  "prerequisites": [
+    "Python 3 installé",
+    "Notions JSON et adressage IPv4"
+  ],
+  "equipment": [
+    "Ordinateur avec Python 3",
+    "Fichiers téléchargeables",
+    "Éditeur de texte"
+  ],
+  "scenario": "Avant toute automatisation réseau, une équipe veut détecter les erreurs de son inventaire de démonstration sans se connecter aux appareils.",
+  "topology": {
+    "nodes": [
+      {
+        "id": "pc",
+        "label": "Poste local",
+        "type": "pc",
+        "x": 120,
+        "y": 150,
+        "detail": "Python 3"
+      },
+      {
+        "id": "file",
+        "label": "Fichier JSON",
+        "type": "server",
+        "x": 500,
+        "y": 150,
+        "detail": "Inventaire fictif"
+      }
+    ],
+    "links": [
+      {
+        "from": "pc",
+        "to": "file",
+        "label": "lecture locale"
+      }
+    ]
+  },
+  "addressing": [
+    {
+      "device": "Poste",
+      "interface": "—",
+      "ip": "sans objet",
+      "mask": "—",
+      "gateway": "—"
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "title": "Préparer les fichiers",
+      "instructions": [
+        "Télécharger inventaire.py et inventaire.json dans un même dossier de travail.",
+        "Lire le script et les données ; aucune connexion réseau ou secret n’est nécessaire."
+      ],
+      "verification": "Les deux fichiers sont disponibles localement."
+    },
+    {
+      "id": "s2",
+      "title": "Contrôler le cas nominal",
+      "instructions": [
+        "Ouvrir un terminal dans le dossier et lancer le script.",
+        "Relever le message et le code de retour du processus."
+      ],
+      "verification": "Le script affiche « Inventaire valide : 2 équipements. » et renvoie 0.",
+      "commands": [
+        {
+          "title": "Terminal",
+          "language": "bash",
+          "code": "python3 inventaire.py inventaire.json\necho $?"
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "title": "Introduire et corriger une erreur",
+      "instructions": [
+        "Dans une copie locale du JSON, remplacer l’adresse du second équipement par celle du premier.",
+        "Relancer le contrôle puis noter l’erreur et le code de retour.",
+        "Restaurer une adresse distincte et relancer."
+      ],
+      "verification": "Le doublon est signalé avec un code 1 ; la version corrigée renvoie 0.",
+      "commands": [
+        {
+          "title": "Terminal",
+          "language": "bash",
+          "code": "python3 inventaire.py inventaire.json\necho $?"
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "title": "Analyser les limites",
+      "instructions": [
+        "Tester également un fichier JSON mal formé et observer le code 2.",
+        "Expliquer que le script vérifie les données locales, pas l’existence ni l’état des équipements.",
+        "Conserver les preuves sans inclure de secrets ou d’adresses de production."
+      ],
+      "verification": "Les trois résultats et les limites figurent dans le compte rendu."
+    }
+  ],
+  "expectedResults": [
+    "Inventaire initial valide et code 0.",
+    "Doublon détecté avec code 1.",
+    "JSON invalide ou fichier illisible avec code 2."
+  ],
+  "commonErrors": [
+    {
+      "symptom": "Adresse rejetée",
+      "cause": "L’adresse n’est pas une IPv4 textuelle valide.",
+      "fix": "Vérifier les quatre octets et le format JSON."
+    },
+    {
+      "symptom": "Lecture impossible",
+      "cause": "Fichier absent, inaccessible ou JSON mal formé.",
+      "fix": "Contrôler le chemin et la syntaxe, puis relancer."
+    }
+  ],
+  "validation": {
+    "checklist": [
+      "Fichiers téléchargés et compris",
+      "Contrôle nominal et code 0 observés",
+      "Doublon détecté avec code 1",
+      "Erreur JSON et code 2 observés",
+      "Données corrigées et limites documentées"
+    ],
+    "question": {
+      "prompt": "Le contrôle local de l’inventaire prouve-t-il que les équipements répondent sur le réseau ?",
+      "options": [
+        "Non, il vérifie seulement les données du fichier",
+        "Oui, il contacte chaque équipement",
+        "Oui, il configure chaque routeur"
+      ],
+      "answer": 0
+    }
+  },
+  "correction": "Le script lit uniquement le JSON local. Il vérifie nom, rôle, format IPv4 et unicité des noms et adresses ; il ne contacte ni ne configure les équipements. Une validation des données ne prouve pas la disponibilité ou les permissions réseau.",
+  "files": [
+    {
+      "name": "inventaire.py",
+      "type": "py",
+      "content": "#!/usr/bin/env python3\n\"\"\"Contrôle local d'un inventaire de laboratoire ; aucune connexion réseau.\"\"\"\nimport argparse\nimport ipaddress\nimport json\nimport sys\nfrom pathlib import Path\n\n\ndef validate(data):\n    if not isinstance(data, list) or not data:\n        return ['L’inventaire doit être une liste non vide.']\n    errors, names, ips = [], set(), set()\n    for index, device in enumerate(data, 1):\n        if not isinstance(device, dict):\n            errors.append(f'Ligne {index} : objet requis.')\n            continue\n        name, role, address = device.get('nom'), device.get('role'), device.get('ipv4')\n        if not isinstance(name, str) or not name.strip():\n            errors.append(f'Ligne {index} : nom manquant.')\n        else:\n            name = name.strip()\n            if name in names:\n                errors.append(f'Ligne {index} : nom dupliqué : {name}.')\n            names.add(name)\n        if not isinstance(role, str) or not role.strip():\n            errors.append(f'Ligne {index} : rôle manquant.')\n        try:\n            if not isinstance(address, str):\n                raise ValueError('adresse textuelle requise')\n            ip = str(ipaddress.IPv4Address(address))\n            if ip in ips:\n                errors.append(f'Ligne {index} : adresse IPv4 dupliquée : {ip}.')\n            ips.add(ip)\n        except ValueError:\n            errors.append(f'Ligne {index} : adresse IPv4 invalide.')\n    return errors\n\n\ndef main():\n    parser = argparse.ArgumentParser(description=__doc__)\n    parser.add_argument('inventaire', type=Path, help='fichier JSON local')\n    args = parser.parse_args()\n    try:\n        data = json.loads(args.inventaire.read_text(encoding='utf-8'))\n    except (OSError, ValueError) as exc:\n        print(f'Lecture impossible : {exc}', file=sys.stderr)\n        return 2\n    errors = validate(data)\n    if errors:\n        for error in errors:\n            print(error, file=sys.stderr)\n        return 1\n    print(f'Inventaire valide : {len(data)} équipements.')\n    return 0\n\n\nif __name__ == '__main__':\n    sys.exit(main())\n"
+    },
+    {
+      "name": "inventaire.json",
+      "type": "json",
+      "content": "[\n  {\n    \"nom\": \"R1\",\n    \"role\": \"routeur\",\n    \"ipv4\": \"192.0.2.1\"\n  },\n  {\n    \"nom\": \"SW1\",\n    \"role\": \"commutateur\",\n    \"ipv4\": \"192.0.2.2\"\n  }\n]\n"
+    }
+  ],
+  "references": [
+    {
+      "title": "Python — ipaddress",
+      "url": "https://docs.python.org/3/library/ipaddress.html"
+    },
+    {
+      "title": "Python — json",
+      "url": "https://docs.python.org/3/library/json.html"
+    }
+  ],
+  "integrationNote": "Exécution locale avec Python 3 installé par l’étudiant ; le navigateur ne lance pas le script et ne contacte aucun équipement. Utiliser uniquement des données de démonstration."
+}

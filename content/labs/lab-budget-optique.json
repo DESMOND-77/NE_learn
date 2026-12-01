@@ -1,0 +1,172 @@
+{
+  "id": "lab-budget-optique",
+  "title": "TP avancé — Concevoir un budget de fibre optique",
+  "level": 3,
+  "difficulty": "Avancé",
+  "theme": "Transmission optique",
+  "duration": "60–90 min",
+  "tools": [
+    "Calculatrice NE_learn",
+    "Tableur ou papier"
+  ],
+  "summary": "Estimer les pertes, les marges et la sensibilité aux hypothèses pour une liaison optique passive.",
+  "objectives": [
+    "Établir un bilan de puissance vérifiable",
+    "Vérifier sensibilité et saturation du récepteur",
+    "Comparer deux scénarios de pertes et documenter les limites"
+  ],
+  "prerequisites": [
+    "Cours Bilans de liaison optique et radio",
+    "Calculs avec des dB et dBm"
+  ],
+  "equipment": [
+    "Calculatrice ou tableur",
+    "Fiche technique fictive ci-dessous ; aucune fibre réelle nécessaire"
+  ],
+  "scenario": "Deux sites doivent être reliés par 20 km de fibre. Le fournisseur demande un bilan initial et une estimation de marge, sans promettre la disponibilité avant mesures terrain.",
+  "topology": {
+    "nodes": [
+      {
+        "id": "tx",
+        "label": "Site A",
+        "type": "server",
+        "x": 100,
+        "y": 140,
+        "detail": "Tx : 0 dBm"
+      },
+      {
+        "id": "f",
+        "label": "Fibre",
+        "type": "network",
+        "x": 320,
+        "y": 140,
+        "detail": "20 km · 0,25 dB/km"
+      },
+      {
+        "id": "rx",
+        "label": "Site B",
+        "type": "server",
+        "x": 550,
+        "y": 140,
+        "detail": "Rx : −18 à −3 dBm"
+      }
+    ],
+    "links": [
+      {
+        "from": "tx",
+        "to": "f",
+        "label": "connecteurs + soudures"
+      },
+      {
+        "from": "f",
+        "to": "rx",
+        "label": "liaison passive"
+      }
+    ]
+  },
+  "addressing": [
+    {
+      "device": "Émetteur",
+      "interface": "optique",
+      "ip": "sans objet",
+      "mask": "—",
+      "gateway": "—"
+    },
+    {
+      "device": "Récepteur",
+      "interface": "optique",
+      "ip": "sans objet",
+      "mask": "—",
+      "gateway": "—"
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "title": "Consigner les hypothèses",
+      "instructions": [
+        "Noter puissance émise 0 dBm, longueur 20 km, atténuation 0,25 dB/km, connecteurs 1 dB, soudures 0,5 dB et autres pertes 0,5 dB.",
+        "Noter la plage du récepteur : sensibilité −18 dBm, puissance maximale −3 dBm."
+      ],
+      "verification": "Chaque valeur et son unité figurent dans le tableau de travail."
+    },
+    {
+      "id": "s2",
+      "title": "Calculer le scénario nominal",
+      "instructions": [
+        "Calculer les pertes de fibre et le total des pertes.",
+        "Soustraire les pertes de la puissance émise, puis calculer les marges par rapport aux deux seuils.",
+        "Comparer avec le calculateur Bilans de liaison dans les outils télécoms."
+      ],
+      "verification": "Pertes 7 dB ; puissance reçue −7 dBm ; marges 11 dB et 4 dB."
+    },
+    {
+      "id": "s3",
+      "title": "Étudier une variation",
+      "instructions": [
+        "Ajouter 2 dB aux autres pertes et recalculer sans modifier les autres hypothèses.",
+        "Expliquer la diminution de la marge de sensibilité et l’évolution de la marge avant saturation."
+      ],
+      "verification": "Pertes 9 dB ; −9 dBm ; marges 9 dB et 6 dB."
+    },
+    {
+      "id": "s4",
+      "title": "Valider les limites",
+      "instructions": [
+        "Lister au moins trois éléments absents du modèle : dispersion, vieillissement, tolérances, longueurs d’onde, mesures, disponibilité.",
+        "Consigner une procédure de mesure et la sécurité laser avant intervention réelle."
+      ],
+      "verification": "Le compte rendu ne présente pas le budget comme une garantie de service."
+    }
+  ],
+  "expectedResults": [
+    "Nominal : perte 7 dB, réception −7 dBm, marges 11 dB et 4 dB.",
+    "Variation : perte 9 dB, réception −9 dBm, marges 9 dB et 6 dB.",
+    "Hypothèses, unités et limites documentées."
+  ],
+  "commonErrors": [
+    {
+      "symptom": "Perte de fibre de 0,25 dB",
+      "cause": "La longueur n’a pas été prise en compte.",
+      "fix": "Multiplier 0,25 dB/km par 20 km."
+    },
+    {
+      "symptom": "Récepteur annoncé conforme malgré saturation",
+      "cause": "Seule la sensibilité a été vérifiée.",
+      "fix": "Comparer également à la puissance maximale."
+    }
+  ],
+  "validation": {
+    "checklist": [
+      "Hypothèses et unités consignées",
+      "Calcul nominal reproduit",
+      "Deux marges vérifiées",
+      "Variation recalculée",
+      "Limites et sécurité documentées"
+    ],
+    "question": {
+      "prompt": "Si les pertes augmentent de 2 dB, que devient la puissance reçue ?",
+      "options": [
+        "Elle diminue de 2 dB",
+        "Elle augmente de 2 dB",
+        "Elle ne change pas"
+      ],
+      "answer": 0
+    }
+  },
+  "correction": "Pertes nominales : 20 × 0,25 + 1 + 0,5 + 0,5 = 7 dB ; P reçue = 0 − 7 = −7 dBm. Marges : −7 − (−18) = 11 dB et −3 − (−7) = 4 dB. Avec 2 dB de pertes en plus, la puissance reçue devient −9 dBm. Ces estimations ne remplacent pas les mesures, les fiches techniques ni la sécurité laser.",
+  "files": [
+    {
+      "name": "budget-optique-hypotheses.csv",
+      "type": "csv",
+      "content": "parametre;valeur;unite\npuissance_emise;0;dBm\nlongueur;20;km\nattenuation;0.25;dB/km\nconnecteurs;1;dB\nsoudures;0.5;dB\nautres;0.5;dB\nsensibilite;-18;dBm\nmaximum;-3;dBm\n"
+    }
+  ],
+  "references": [
+    {
+      "title": "ITU-T G.652 — fibre monomode",
+      "url": "https://www.itu.int/rec/T-REC-G.652"
+    }
+  ],
+  "integrationNote": "Étude calculée : aucun équipement optique ni mesure réelle n’est simulé. Le calculateur fonctionne dans NE_learn ; un tableur ou du papier reste possible."
+}

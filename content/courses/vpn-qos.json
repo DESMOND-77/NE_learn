@@ -1,0 +1,108 @@
+{
+  "id": "vpn-qos",
+  "title": "VPN, sécurité et qualité de service",
+  "subtitle": "Séparer confidentialité, contrôle d’accès et gestion des files de trafic.",
+  "level": 3,
+  "discipline": "ingénierie",
+  "duration": "105 min",
+  "prerequisites": [
+    "Adressage IP, routage et services réseau"
+  ],
+  "objectives": [
+    "Distinguer tunnel et chiffrement",
+    "Expliquer les fonctions IPsec et IKE",
+    "Comparer classification, marquage et files QoS",
+    "Diagnostiquer un tunnel et ses chemins aller-retour"
+  ],
+  "skills": [
+    "IPsec et IKE",
+    "Classification QoS",
+    "Diagnostic"
+  ],
+  "quizId": "quiz-vpn-qos",
+  "lessons": [
+    {
+      "id": "ipsec",
+      "title": "VPN et IPsec",
+      "duration": "35 min",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Un tunnel encapsule un paquet dans un autre ; cette opération ne chiffre pas nécessairement le contenu. IPsec peut protéger les paquets IP grâce à ESP et à des associations de sécurité ; IKEv2 négocie et renouvelle les paramètres et clés selon la configuration."
+        },
+        {
+          "type": "paragraph",
+          "text": "Les politiques des deux extrémités doivent être compatibles : identité et authentification, algorithmes autorisés, réseaux protégés, routage, durées et prise en charge du passage NAT si nécessaire. Ne pas réutiliser des clés ou certificats d’exemple en production."
+        },
+        {
+          "type": "note",
+          "variant": "warning",
+          "title": "Périmètre",
+          "text": "Les protocoles et les suites cryptographiques évoluent. Suivre les recommandations de sécurité et la documentation de la version effectivement déployée."
+        }
+      ]
+    },
+    {
+      "id": "qos",
+      "title": "Classification et traitement du trafic",
+      "duration": "35 min",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "La qualité de service (QoS) classe et traite les paquets afin de gérer des ressources limitées. Le marquage DSCP exprime une classe dans un domaine DiffServ ; il ne garantit pas à lui seul un débit ou une latence de bout en bout."
+        },
+        {
+          "type": "paragraph",
+          "text": "Mise en file, ordonnancement, limitation (policing) et lissage (shaping) sont des mécanismes distincts. La saturation peut provoquer attente, pertes et gigue. Mesurer le trafic, les files et la capacité réelle, puis vérifier les politiques sur tout le chemin."
+        },
+        {
+          "type": "interactive",
+          "component": "engineering-calculators",
+          "props": {},
+          "caption": "Manipulation pédagogique : comparer les hypothèses et interpréter les résultats."
+        }
+      ]
+    },
+    {
+      "id": "diagnostic",
+      "title": "Méthode de diagnostic",
+      "duration": "35 min",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Pour un VPN : vérifier d’abord connectivité de transport, puis négociation IKE, associations IPsec, compteurs de paquets, routage et règles de filtrage. Un tunnel établi ne prouve pas la joignabilité des applications ni le chemin retour."
+        },
+        {
+          "type": "paragraph",
+          "text": "Pour une panne de qualité : relever débit, latence, gigue et pertes avec unités et heures ; identifier le goulot, les files et les politiques. Ne modifier qu’un paramètre à la fois et comparer avec la situation de référence."
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "RFC 4301 — Security Architecture for IP",
+      "url": "https://www.rfc-editor.org/rfc/rfc4301",
+      "type": "RFC"
+    },
+    {
+      "title": "RFC 7296 — IKEv2",
+      "url": "https://www.rfc-editor.org/rfc/rfc7296",
+      "type": "RFC"
+    },
+    {
+      "title": "RFC 2474 — DiffServ",
+      "url": "https://www.rfc-editor.org/rfc/rfc2474",
+      "type": "RFC"
+    }
+  ],
+  "revisionSheet": {
+    "keyPoints": [
+      "Un tunnel ne garantit pas le chiffrement.",
+      "IKE négocie des paramètres ; IPsec protège le trafic selon les associations et politiques.",
+      "Un marquage DSCP ne garantit pas seul la qualité de bout en bout."
+    ],
+    "formulas": [],
+    "commands": []
+  }
+}

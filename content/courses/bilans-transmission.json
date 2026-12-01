@@ -1,0 +1,160 @@
+{
+  "id": "bilans-transmission",
+  "title": "Bilans de liaison optique et radio",
+  "subtitle": "Dimensionner une liaison avec des hypothèses, des pertes et des marges explicites.",
+  "level": 3,
+  "discipline": "télécommunications",
+  "duration": "105 min",
+  "prerequisites": [
+    "Signaux et télécommunications",
+    "Logarithmes, unités et puissances"
+  ],
+  "objectives": [
+    "Différencier dB, dBm et dBi",
+    "Calculer un budget optique et vérifier sensibilité et saturation",
+    "Appliquer Friis et identifier les limites du modèle",
+    "Construire une marge documentée"
+  ],
+  "skills": [
+    "Bilans de puissance",
+    "Analyse de sensibilité",
+    "Dimensionnement préliminaire"
+  ],
+  "quizId": "quiz-bilans-transmission",
+  "lessons": [
+    {
+      "id": "unites",
+      "title": "Puissance et décibels",
+      "duration": "35 min",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Un dB exprime un rapport de puissances, tandis qu’un dBm exprime une puissance référencée à 1 mW. Le dBi est le gain d'une antenne relatif à une antenne isotrope idéale. Le gain dBi n'est pas une puissance."
+        },
+        {
+          "type": "formula",
+          "text": "P(dBm) = 10 log₁₀(P(mW)/1 mW)",
+          "variables": [
+            "P : puissance en mW",
+            "dBm : référence de 1 mW"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Une puissance de 1 mW vaut 0 dBm ; 10 mW valent 10 dBm. Pour un même système, une perte de 3 dB divise approximativement la puissance par deux. Additionner une perte en dB à un niveau en dBm est permis ; additionner directement deux puissances en dBm ne donne pas leur somme physique."
+        },
+        {
+          "type": "note",
+          "variant": "warning",
+          "title": "Attention aux références",
+          "text": "dB est un rapport, dBm une puissance absolue, dBi un gain relatif. Convertir les puissances en mW avant de les additionner."
+        }
+      ]
+    },
+    {
+      "id": "fibre",
+      "title": "Budget de puissance optique",
+      "duration": "35 min",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Dans une liaison passive, additionne l'atténuation de fibre et les pertes de tous les connecteurs, soudures et composants passifs. La puissance reçue estimée est la puissance émise diminuée du total des pertes."
+        },
+        {
+          "type": "formula",
+          "text": "Pᵣ = Pₜ − (α × L + pertes connecteurs + pertes soudures + autres pertes)",
+          "variables": [
+            "Pₜ, Pᵣ : puissances en dBm",
+            "α : atténuation de la fibre en dB/km ; L : longueur en km",
+            "Autres pertes : pertes totales en dB"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Exemple : 0 dBm, 20 km à 0,25 dB/km, 1 dB de connecteurs, 0,5 dB de soudures et 0,5 dB supplémentaires donnent 7 dB de pertes et −7 dBm reçus. Avec une sensibilité de −18 dBm et un maximum de −3 dBm, les marges sont respectivement 11 dB et 4 dB."
+        },
+        {
+          "type": "interactive",
+          "component": "link-budgets",
+          "props": {
+            "initialMode": "optical"
+          },
+          "caption": "Modifie les hypothèses et confronte le résultat au calcul manuel."
+        },
+        {
+          "type": "note",
+          "variant": "warning",
+          "title": "Ne pas confondre puissance et faisabilité",
+          "text": "Une marge positive ne garantit pas le service : contrôler notamment longueur d’onde, dispersion, vieillissement, tolérances, BER et limites des transceivers. Ne jamais regarder dans une fibre ou un connecteur : risque laser."
+        },
+        {
+          "type": "lab-link",
+          "labId": "lab-budget-optique",
+          "text": "Passer au laboratoire guidé"
+        }
+      ]
+    },
+    {
+      "id": "radio",
+      "title": "Bilan radio en espace libre",
+      "duration": "35 min",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Dans le modèle de Friis, deux antennes alignées en champ lointain échangent en espace libre par un trajet direct. À fréquence et distance fixées, on soustrait la perte de propagation et les pertes supplémentaires, puis on compare le niveau reçu à la sensibilité correspondant au débit et au matériel choisis."
+        },
+        {
+          "type": "formula",
+          "text": "Lfs = 20 log₁₀(4πdf/c) ; Pᵣ = Pₜ + Gₜ + Gᵣ − Lfs − L autres",
+          "variables": [
+            "d : distance en m ; f : fréquence en Hz ; c : vitesse dans le vide en m/s",
+            "Pₜ, Pᵣ : dBm ; Gₜ, Gᵣ : gains en dBi ; pertes : dB"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "À 2,4 GHz et 1 km, la perte en espace libre vaut environ 100,05 dB. Avec 20 dBm émis, deux gains de 10 dBi et 2 dB de pertes supplémentaires, le récepteur reçoit environ −62,05 dBm. Une sensibilité de −80 dBm donne une marge de 17,95 dB."
+        },
+        {
+          "type": "interactive",
+          "component": "link-budgets",
+          "props": {
+            "initialMode": "radio"
+          },
+          "caption": "Modifie les hypothèses et confronte le résultat au calcul manuel."
+        },
+        {
+          "type": "note",
+          "variant": "warning",
+          "title": "Modèle ≠ déploiement",
+          "text": "Obstacles, dégagement de la zone de Fresnel, pluie, trajets multiples, interférences, polarisation, saturation et réglementation ne sont pas calculés. Vérifier la puissance isotrope rayonnée équivalente (PIRE/EIRP) et les autorisations locales."
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "ITU-T G.652 — Caractéristiques des fibres monomodes",
+      "url": "https://www.itu.int/rec/T-REC-G.652",
+      "type": "documentation"
+    },
+    {
+      "title": "ITU-R P.525 — Atténuation en espace libre",
+      "url": "https://www.itu.int/rec/R-REC-P.525",
+      "type": "documentation"
+    }
+  ],
+  "revisionSheet": {
+    "keyPoints": [
+      "Les dBm sont des niveaux de puissance, les dB des rapports.",
+      "En fibre passive, la perte linéique se multiplie par la longueur.",
+      "Vérifier la sensibilité ET la limite maximale du récepteur.",
+      "Friis suppose espace libre et champ lointain : un budget ne remplace pas une étude de site."
+    ],
+    "formulas": [
+      "Pᵣ = Pₜ − pertes",
+      "Lfs = 20 log₁₀(4πdf/c)"
+    ],
+    "commands": []
+  }
+}

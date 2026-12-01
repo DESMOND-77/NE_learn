@@ -1,0 +1,113 @@
+{
+  "id": "bgp-mpls",
+  "title": "BGP et transport MPLS",
+  "subtitle": "Comprendre les annonces entre systèmes autonomes et le transfert par étiquettes.",
+  "level": 3,
+  "discipline": "ingénierie",
+  "duration": "105 min",
+  "prerequisites": [
+    "Routage IP, tables et OSPF"
+  ],
+  "objectives": [
+    "Expliquer les rôles de BGP et des systèmes autonomes",
+    "Distinguer sélection de politique et préfixe le plus spécifique",
+    "Comprendre la pile de labels MPLS",
+    "Diagnostiquer un échange BGP en laboratoire isolé"
+  ],
+  "skills": [
+    "BGP",
+    "MPLS",
+    "Analyse des routes"
+  ],
+  "quizId": "quiz-bgp-mpls",
+  "lessons": [
+    {
+      "id": "bgp",
+      "title": "BGP et annonces",
+      "duration": "35 min",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "BGP échange des informations d’accessibilité entre systèmes autonomes (AS). Les sessions eBGP relient généralement des AS différents ; iBGP échange des informations au sein d’un AS. Les politiques import/export déterminent ce qui est accepté et annoncé."
+        },
+        {
+          "type": "paragraph",
+          "text": "Un préfixe peut être associé à des attributs comme AS_PATH, NEXT_HOP et LOCAL_PREF. Une politique peut sélectionner une route ; les règles exactes et leurs priorités dépendent du contexte et de l’implémentation. Une route choisie doit aussi avoir un next-hop joignable."
+        },
+        {
+          "type": "note",
+          "variant": "warning",
+          "title": "Annonce contrôlée",
+          "text": "Ne jamais annoncer des préfixes de laboratoire à Internet. Les adresses de documentation de ce TP sont réservées à l’exemple ; utiliser un environnement isolé."
+        },
+        {
+          "type": "lab-link",
+          "labId": "lab-ebgp",
+          "text": "Mettre en pratique dans le TP guidé"
+        }
+      ]
+    },
+    {
+      "id": "mpls",
+      "title": "Transfert par étiquettes",
+      "duration": "35 min",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "MPLS transporte une ou plusieurs étiquettes devant le paquet. Selon les règles installées, un routeur peut ajouter (push), remplacer (swap) ou retirer (pop) une étiquette. La pile et le bit de fond de pile (bottom of stack) déterminent si une autre étiquette suit."
+        },
+        {
+          "type": "paragraph",
+          "text": "Le plan de contrôle installe les correspondances ; différents protocoles peuvent distribuer les étiquettes. MPLS n’est pas synonyme de BGP, ni un chiffrement. Un VPN MPLS exige une conception correcte de l’isolation et peut nécessiter un chiffrement séparé."
+        },
+        {
+          "type": "note",
+          "variant": "warning",
+          "title": "Ne pas confondre les plans",
+          "text": "Observer les labels ne suffit pas pour prouver une politique de sécurité ni la confidentialité des données."
+        }
+      ]
+    },
+    {
+      "id": "preuves",
+      "title": "Vérification et diagnostic",
+      "duration": "35 min",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Vérifier successivement interface et connectivité du voisin, état de session, préfixes reçus, politique, next-hop, route installée et chemin retour. En MPLS, confronter table de labels, pile observée et interfaces de sortie."
+        },
+        {
+          "type": "paragraph",
+          "text": "Une session BGP établie ne signifie pas que tous les préfixes attendus sont acceptés ou installés. Tester les politiques et les limites de préfixes avant toute mise en service."
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "RFC 4271 — BGP-4",
+      "url": "https://www.rfc-editor.org/rfc/rfc4271",
+      "type": "RFC"
+    },
+    {
+      "title": "RFC 3031 — MPLS architecture",
+      "url": "https://www.rfc-editor.org/rfc/rfc3031",
+      "type": "RFC"
+    },
+    {
+      "title": "RFC 8212 — politiques eBGP",
+      "url": "https://www.rfc-editor.org/rfc/rfc8212",
+      "type": "RFC"
+    }
+  ],
+  "revisionSheet": {
+    "keyPoints": [
+      "BGP annonce des préfixes selon des politiques.",
+      "Une session établie ne garantit pas la présence de routes.",
+      "MPLS ajoute, remplace ou retire des labels et ne chiffre pas."
+    ],
+    "formulas": [],
+    "commands": []
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "id": "quiz-bilans-transmission",
+  "title": "Quiz — Bilans de liaison",
+  "courseId": "bilans-transmission",
+  "level": 3,
+  "duration": "10–15 min",
+  "passingPercent": 70,
+  "questions": [
+    {
+      "id": "quiz-bilans-transmission-q1",
+      "type": "numeric",
+      "prompt": "Une fibre de 20 km à 0,25 dB/km introduit combien de dB de perte ?",
+      "answer": 5,
+      "explanation": "20 × 0,25 = 5 dB.",
+      "reasoning": "Multiplier longueur par atténuation linéique.",
+      "pitfalls": "Ne pas ajouter les connecteurs non demandés.",
+      "courseRef": "bilans-transmission",
+      "topic": "Bilans de liaison",
+      "unit": "dB"
+    },
+    {
+      "id": "quiz-bilans-transmission-q2",
+      "type": "numeric",
+      "prompt": "Pour 0 dBm émis et 7 dB de pertes, quelle puissance est reçue en dBm ?",
+      "answer": -7,
+      "explanation": "0 − 7 = −7 dBm.",
+      "reasoning": "Soustraire les pertes du niveau émis.",
+      "pitfalls": "Ne pas additionner la perte.",
+      "courseRef": "bilans-transmission",
+      "topic": "Bilans de liaison",
+      "unit": "dBm"
+    },
+    {
+      "id": "quiz-bilans-transmission-q3",
+      "type": "numeric",
+      "prompt": "Avec −7 dBm reçus et −18 dBm de sensibilité, quelle marge en dB ?",
+      "answer": 11,
+      "explanation": "−7 − (−18) = 11 dB.",
+      "reasoning": "Comparer le niveau reçu au seuil minimal.",
+      "pitfalls": "Les dBm négatifs demandent une attention aux signes.",
+      "courseRef": "bilans-transmission",
+      "topic": "Bilans de liaison",
+      "unit": "dB"
+    },
+    {
+      "id": "quiz-bilans-transmission-q4",
+      "type": "boolean",
+      "prompt": "Une marge de sensibilité positive exclut toute saturation du récepteur.",
+      "answer": false,
+      "explanation": "Il faut aussi respecter la puissance maximale admissible.",
+      "reasoning": "Comparer aux deux extrémités de la plage.",
+      "pitfalls": "Une marge positive sur le minimum ne teste pas le maximum.",
+      "courseRef": "bilans-transmission",
+      "topic": "Bilans de liaison"
+    },
+    {
+      "id": "quiz-bilans-transmission-q5",
+      "type": "single",
+      "prompt": "Dans Friis, doubler la distance en espace libre augmente la perte d’environ :",
+      "answer": 1,
+      "explanation": "20 log₁₀(2) ≈ 6,02 dB.",
+      "reasoning": "La distance intervient au carré dans la perte de puissance.",
+      "pitfalls": "Ne pas utiliser 10 log₁₀(2) pour la distance.",
+      "courseRef": "bilans-transmission",
+      "topic": "Bilans de liaison",
+      "options": [
+        "3 dB",
+        "6 dB",
+        "12 dB"
+      ]
+    },
+    {
+      "id": "quiz-bilans-transmission-q6",
+      "type": "multiple",
+      "prompt": "Quels facteurs ne sont pas prédits par le calcul en espace libre simplifié ?",
+      "answer": [
+        0,
+        1,
+        3
+      ],
+      "explanation": "Obstacles, interférences et pluie exigent une étude complémentaire.",
+      "reasoning": "Identifier les hypothèses du trajet libre idéal.",
+      "pitfalls": "La perte en espace libre est précisément calculée.",
+      "courseRef": "bilans-transmission",
+      "topic": "Bilans de liaison",
+      "options": [
+        "Obstacles",
+        "Interférences",
+        "Pertes en espace libre",
+        "Pluie"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+import React, {useState} from 'react';
+import {capacityPlan,availabilityPlan} from '@ne-learn/core/engineering';
+import {Notice} from './ui.jsx';
+const fmt=n=>n.toLocaleString('fr-FR',{maximumFractionDigits:3});
+export function EngineeringCalculators(){
+  const [mode,setMode]=useState('capacity');
+  const [c,setC]=useState({trafficMbps:'70',capacityMbps:'100',reservePercent:'20'});
+  const [a,setA]=useState({uptimeHours:'999',repairHours:'1',horizonHours:'8760'});
+  const isCapacity=mode==='capacity', data=isCapacity?c:a, update=isCapacity?setC:setA;
+  const fields=isCapacity?[['trafficMbps','Trafic moyen (Mbit/s)'],['capacityMbps','Capacité du lien (Mbit/s)'],['reservePercent','Réserve cible (%)']]:[['uptimeHours','Temps moyen de fonctionnement (h)'],['repairHours','Temps moyen de réparation (h)'],['horizonHours','Horizon (h)']];
+  let result,error;try{result=isCapacity?capacityPlan(data):availabilityPlan(data);}catch(e){error=e.message;}
+  return <div><div className="tabs"><button type="button" className={isCapacity?'active':''} onClick={()=>setMode('capacity')}>Capacité et réserve</button><button type="button" className={!isCapacity?'active':''} onClick={()=>setMode('availability')}>Disponibilité</button></div><div className="form-row three">{fields.map(([id,label])=><label key={id}>{label}<input type="number" step="any" value={data[id]} onChange={e=>update({...data,[id]:e.target.value})}/></label>)}</div>{error?<Notice type="warning">{error}</Notice>:<div className="big-result" aria-live="polite">{isCapacity?<><span>Utilisation moyenne estimée</span><strong>{fmt(result.utilizationPercent)} %</strong><p>Utilisation = trafic / capacité × 100. Capacité exploitable avec réserve = {fmt(result.usableMbps)} Mbit/s ; capacité minimale = trafic / (1 − réserve/100) = {fmt(result.requiredMbps)} Mbit/s.</p><p>{result.withinTarget?'Le trafic moyen respecte la réserve saisie.':'Le trafic moyen dépasse la capacité après réserve.'}</p></>:<><span>Disponibilité stationnaire estimée</span><strong>{fmt(result.availabilityPercent)} %</strong><p>A = durée moyenne de fonctionnement / (durée de fonctionnement + durée de réparation). Sur {fmt(result.horizonHours)} h : indisponibilité moyenne attendue = (1 − A) × horizon = {fmt(result.expectedDowntimeHours)} h.</p></>}</div>}<Notice>{isCapacity?'Moyenne uniquement : les pointes, l’overhead, les files et la croissance exigent des mesures et une marge supplémentaires.':'Modèle idéal d’un composant réparable à long terme ; les temps moyens et l’horizon sont en heures. L’indisponibilité attendue n’est ni une garantie contractuelle ni la prévision d’une panne précise.'}</Notice></div>;
+}

@@ -49,6 +49,56 @@ export function openDatabase(filename) {
     );
     INSERT OR IGNORE INTO schema_migrations(version, applied_at) VALUES(1, datetime('now'));
   `);
+  // Migration 2 est additive et peut être appliquée à une base existante.
+  if (!db.prepare('SELECT version FROM schema_migrations WHERE version=2').get()) {
+    db.exec('BEGIN IMMEDIATE');
+    try {
+      // Une autre instance a pu migrer pendant l'attente du verrou.
+      if (!db.prepare('SELECT version FROM schema_migrations WHERE version=2').get()) {
+        db.exec(`
+          CREATE TABLE learning_groups (
+            id TEXT PRIMARY KEY, name TEXT NOT NULL,
+            owner_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+            invitation_hash TEXT NOT NULL UNIQUE, created_at TEXT NOT NULL
+          );
+          CREATE INDEX groups_owner ON learning_groups(owner_id);
+          CREATE TABLE group_members (
+            group_id TEXT NOT NULL REFERENCES learning_groups(id) ON DELETE CASCADE,
+            user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+            joined_at TEXT NOT NULL, PRIMARY KEY(group_id,user_id)
+          );
+          CREATE INDEX groups_by_member ON group_members(user_id);
+          CREATE TABLE group_assignments (
+            id TEXT PRIMARY KEY, group_id TEXT NOT NULL REFERENCES learning_groups(id) ON DELETE CASCADE,
+            type TEXT NOT NULL CHECK(type IN ('course','lab')), resource_id TEXT NOT NULL,
+            created_at TEXT NOT NULL, UNIQUE(group_id,type,resource_id)
+          );
+          INSERT INTO schema_migrations(version,applied_at) VALUES(2,datetime('now'));
+        `);
+      }
+      db.exec('COMMIT');
+    } catch (err) { db.exec('ROLLBACK'); db.close(); throw err; }
+  }
+  // Migration 3 : affectation de quiz ; conserver les affectations existantes.
+  if (!db.prepare('SELECT version FROM schema_migrations WHERE version=3').get()) {
+    db.exec('BEGIN IMMEDIATE');
+    try {
+      if (!db.prepare('SELECT version FROM schema_migrations WHERE version=3').get()) {
+        db.exec(`
+          CREATE TABLE group_assignments_v3 (
+            id TEXT PRIMARY KEY, group_id TEXT NOT NULL REFERENCES learning_groups(id) ON DELETE CASCADE,
+            type TEXT NOT NULL CHECK(type IN ('course','lab','quiz')), resource_id TEXT NOT NULL,
+            created_at TEXT NOT NULL, UNIQUE(group_id,type,resource_id)
+          );
+          INSERT INTO group_assignments_v3 SELECT id,group_id,type,resource_id,created_at FROM group_assignments;
+          DROP TABLE group_assignments;
+          ALTER TABLE group_assignments_v3 RENAME TO group_assignments;
+          INSERT INTO schema_migrations(version,applied_at) VALUES(3,datetime('now'));
+        `);
+      }
+      db.exec('COMMIT');
+    } catch (err) { db.exec('ROLLBACK'); db.close(); throw err; }
+  }
   return db;
 }
 

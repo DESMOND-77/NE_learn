@@ -1,0 +1,84 @@
+{
+  "id": "quiz-dimensionnement-fiabilite",
+  "title": "Quiz — Dimensionnement, disponibilité et cloud",
+  "courseId": "dimensionnement-fiabilite",
+  "level": 4,
+  "duration": "10–15 min",
+  "passingPercent": 70,
+  "questions": [
+    {
+      "id": "quiz-dimensionnement-fiabilite-q1",
+      "type": "numeric",
+      "prompt": "Quel pourcentage d’utilisation pour 70 Mbit/s sur 100 Mbit/s ?",
+      "answer": 70,
+      "explanation": "70 / 100 × 100 = 70 %.",
+      "reasoning": "Utiliser les mêmes unités au numérateur et au dénominateur.",
+      "pitfalls": "Ne pas soustraire la réserve du pourcentage mesuré.",
+      "courseRef": "dimensionnement-fiabilite",
+      "topic": "dimensionnement fiabilite",
+      "unit": "%"
+    },
+    {
+      "id": "quiz-dimensionnement-fiabilite-q2",
+      "type": "numeric",
+      "prompt": "Avec 70 Mbit/s et 20 % de réserve, quelle capacité minimale en Mbit/s ?",
+      "answer": 87.5,
+      "explanation": "70 / (1 − 0,20) = 87,5 Mbit/s.",
+      "reasoning": "Diviser par la fraction exploitable.",
+      "pitfalls": "Ne pas ajouter 20 % au trafic : 84 Mbit/s ne laisse pas 20 % de réserve.",
+      "courseRef": "dimensionnement-fiabilite",
+      "topic": "dimensionnement fiabilite",
+      "unit": "Mbit/s"
+    },
+    {
+      "id": "quiz-dimensionnement-fiabilite-q3",
+      "type": "numeric",
+      "prompt": "Pour U = 999 h et R = 1 h, quelle disponibilité en % ?",
+      "answer": 99.9,
+      "explanation": "999 / 1000 × 100 = 99,9 %.",
+      "reasoning": "U et R sont dans la même unité.",
+      "pitfalls": "Ne pas utiliser 999 / 1.",
+      "courseRef": "dimensionnement-fiabilite",
+      "topic": "dimensionnement fiabilite",
+      "unit": "%"
+    },
+    {
+      "id": "quiz-dimensionnement-fiabilite-q4",
+      "type": "boolean",
+      "prompt": "Deux composants redondants sont toujours indépendants.",
+      "answer": false,
+      "explanation": "Ils peuvent partager alimentation, réseau ou autre cause commune.",
+      "reasoning": "Cartographier les dépendances partagées.",
+      "pitfalls": "Deux équipements ne suffisent pas à éliminer un point unique.",
+      "courseRef": "dimensionnement-fiabilite",
+      "topic": "dimensionnement fiabilite"
+    },
+    {
+      "id": "quiz-dimensionnement-fiabilite-q5",
+      "type": "single",
+      "prompt": "Quelle mesure décrit mieux les pointes de trafic ?",
+      "answer": 0,
+      "explanation": "Les séries temporelles montrent des variations masquées par une moyenne.",
+      "reasoning": "Examiner la granularité et les périodes chargées.",
+      "pitfalls": "Une moyenne basse ne prouve pas l’absence de saturation.",
+      "courseRef": "dimensionnement-fiabilite",
+      "topic": "dimensionnement fiabilite",
+      "options": [
+        "Une série temporelle et ses pics",
+        "La seule moyenne annuelle",
+        "Le nom du routeur"
+      ]
+    },
+    {
+      "id": "quiz-dimensionnement-fiabilite-q6",
+      "type": "boolean",
+      "prompt": "Une disponibilité statistique prédit exactement la date de la prochaine panne.",
+      "answer": false,
+      "explanation": "Il s’agit d’une estimation à long terme sous hypothèses.",
+      "reasoning": "Distinguer espérance et événement particulier.",
+      "pitfalls": "Ne pas présenter ce modèle comme une garantie.",
+      "courseRef": "dimensionnement-fiabilite",
+      "topic": "dimensionnement fiabilite"
+    }
+  ]
+}

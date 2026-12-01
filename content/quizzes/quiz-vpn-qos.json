@@ -1,0 +1,96 @@
+{
+  "id": "quiz-vpn-qos",
+  "title": "Quiz — VPN, sécurité et qualité de service",
+  "courseId": "vpn-qos",
+  "level": 3,
+  "duration": "10–15 min",
+  "passingPercent": 70,
+  "questions": [
+    {
+      "id": "quiz-vpn-qos-q1",
+      "type": "boolean",
+      "prompt": "Tout tunnel chiffre automatiquement son contenu.",
+      "answer": false,
+      "explanation": "L’encapsulation seule ne garantit pas la confidentialité.",
+      "reasoning": "Distinguer encapsulation et protection cryptographique.",
+      "pitfalls": "Ne pas considérer tunnel et chiffrement comme synonymes.",
+      "courseRef": "vpn-qos",
+      "topic": "vpn qos"
+    },
+    {
+      "id": "quiz-vpn-qos-q2",
+      "type": "single",
+      "prompt": "Quel protocole négocie des associations IPsec ?",
+      "answer": 0,
+      "explanation": "IKEv2 négocie des paramètres et associations de sécurité.",
+      "reasoning": "Séparer négociation et transport protégé.",
+      "pitfalls": "ARP résout une adresse locale ; DNS résout des noms.",
+      "courseRef": "vpn-qos",
+      "topic": "vpn qos",
+      "options": [
+        "IKEv2",
+        "ARP",
+        "DNS"
+      ]
+    },
+    {
+      "id": "quiz-vpn-qos-q3",
+      "type": "boolean",
+      "prompt": "Un marquage DSCP suffit à garantir la latence de bout en bout.",
+      "answer": false,
+      "explanation": "Chaque domaine et goulot doit appliquer une politique adaptée.",
+      "reasoning": "Vérifier le traitement du paquet sur tout le trajet.",
+      "pitfalls": "Marquage ne signifie pas garantie.",
+      "courseRef": "vpn-qos",
+      "topic": "vpn qos"
+    },
+    {
+      "id": "quiz-vpn-qos-q4",
+      "type": "multiple",
+      "prompt": "Quelles preuves aident à diagnostiquer un VPN ?",
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "États, compteurs et routes apportent des preuves complémentaires.",
+      "reasoning": "Distinguer négociation et trafic réel.",
+      "pitfalls": "Un tunnel établi ne prouve pas l’accès applicatif.",
+      "courseRef": "vpn-qos",
+      "topic": "vpn qos",
+      "options": [
+        "État IKE",
+        "Compteurs IPsec",
+        "Routage aller-retour",
+        "Logo du fournisseur"
+      ]
+    },
+    {
+      "id": "quiz-vpn-qos-q5",
+      "type": "single",
+      "prompt": "Que fait typiquement le shaping ?",
+      "answer": 0,
+      "explanation": "Le shaping régule le débit en utilisant notamment une mise en attente.",
+      "reasoning": "Distinguer lissage et chiffrement.",
+      "pitfalls": "Policing et shaping ne sont pas synonymes.",
+      "courseRef": "vpn-qos",
+      "topic": "vpn qos",
+      "options": [
+        "Lisse ou retarde le trafic selon un débit",
+        "Chiffre les paquets",
+        "Traduit les noms DNS"
+      ]
+    },
+    {
+      "id": "quiz-vpn-qos-q6",
+      "type": "boolean",
+      "prompt": "Une file saturée peut augmenter la latence et les pertes.",
+      "answer": true,
+      "explanation": "La congestion augmente l’attente et peut provoquer des abandons.",
+      "reasoning": "Suivre les files et compteurs lors des pointes.",
+      "pitfalls": "Une capacité nominale ne décrit pas toutes les pointes.",
+      "courseRef": "vpn-qos",
+      "topic": "vpn qos"
+    }
+  ]
+}

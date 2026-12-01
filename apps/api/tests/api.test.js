@@ -16,8 +16,8 @@ before(async()=>{db=openDatabase(':memory:');const app=createApp({db,catalog});a
 after(async()=>{await new Promise(r=>server.close(r));db.close();});
 
 test('santé et catalogue sans réponses de quiz',async()=>{
-  const health=await request('/health');assert.equal(health.status,200);assert.equal(health.data.courses,10);
-  const cat=await request('/catalog');assert.equal(cat.data.courses.length,10);assert.equal(cat.data.quizzes[0].questions,undefined);
+  const health=await request('/health');assert.equal(health.status,200);assert.equal(health.data.courses,catalog.courses.length);
+  const cat=await request('/catalog');assert.equal(cat.data.courses.length,catalog.courses.length);assert.equal(cat.data.quizzes[0].questions,undefined);
 });
 test('progression exige une session',async()=>{assert.equal((await request('/dashboard',{auth:false})).status,401);});
 test('un cookie malformé est traité comme une session absente',async()=>{
@@ -43,8 +43,10 @@ test('leçon validée et dashboard agrégé',async()=>{
   assert.equal((await request('/progress/lessons/modele-osi/inexistant',{method:'PUT',body:{}})).status,404);
 });
 test('quiz : pas de corrigé avant soumission, score serveur et historique',async()=>{
-  const q=await request('/quizzes/quiz-osi');assert.equal(q.status,200);assert.ok(q.data.questions.every(x=>x.answer===undefined&&x.explanation===undefined));
-  const full=catalog.quizzes.find(x=>x.id==='quiz-osi');const responses=Object.fromEntries(full.questions.map(x=>[x.id,x.type==='match'?Object.fromEntries(x.pairs.map((_,i)=>[i,i])):x.answer]));
+  const q=await request('/quizzes/quiz-osi');assert.equal(q.status,200);assert.ok(q.data.questions.every(x=>x.answer===undefined&&x.explanation===undefined&&x.reasoning===undefined&&x.pitfalls===undefined));
+  const match=q.data.questions.find(x=>x.type==='match');assert.ok(match);assert.ok(match.pairs.every(p=>p.right===undefined&&p.id===undefined));assert.ok(match.choices.every(c=>typeof c.id==='string'&&!/^\d+$/.test(c.id)));
+  assert.equal((await request('/quizzes/quiz-osi/submissions',{method:'POST',body:{responses:{[match.id]:{'0':0}}}})).status,400);
+  const full=catalog.quizzes.find(x=>x.id==='quiz-osi');const responses=Object.fromEntries(full.questions.map(x=>[x.id,x.type==='match'?Object.fromEntries(x.pairs.map((pair,i)=>[i,q.data.questions.find(z=>z.id===x.id).choices.find(c=>c.text===pair.right).id])):x.answer]));
   const r=await request('/quizzes/quiz-osi/submissions',{method:'POST',body:{responses}});assert.equal(r.data.percent,100);assert.equal(r.data.saved,true);assert.ok(r.data.details[0].explanation);
   assert.equal((await request('/dashboard')).data.averageQuizPercent,100);
 });
@@ -80,4 +82,50 @@ test('assistant documentary : calcul exact et refus honnête',async()=>{
 });
 test('déconnexion invalide la session',async()=>{
   const old=cookie;await request('/auth/logout',{method:'POST'});assert.equal((await request('/auth/me')).data.user,null);cookie=old;assert.equal((await request('/auth/me')).data.user,null);
+});
+
+test('niveaux avancés : cours, quiz sans indices et examens sélectionnables',async()=>{
+  for(const id of ['bilans-transmission','sdn-nfv','reseaux-mobiles-5g']) {
+    const course=await request(`/courses/${id}`);assert.equal(course.status,200);
+    const quiz=await request(`/quizzes/quiz-${id}`);assert.equal(quiz.status,200);
+    assert.ok(quiz.data.questions.every(q=>q.answer===undefined && q.reasoning===undefined && q.pitfalls===undefined));
+    const original=catalog.quizzes.find(q=>q.id===`quiz-${id}`);
+    const responses=Object.fromEntries(original.questions.map(q=>[q.id,q.answer]));
+    const result=await request(`/quizzes/quiz-${id}/submissions`,{method:'POST',body:{responses},auth:false});
+    assert.equal(result.data.percent,100);assert.ok(result.data.details.every(q=>q.reasoning&&q.pitfalls&&q.courseRef===id));
+  }
+  for(const [question,course] of [['Explique le SDN','sdn-nfv'],['Explique le cœur 5G','reseaux-mobiles-5g'],['Explique le bilan optique','bilans-transmission']]) {
+    const answer=await request('/assistant',{method:'POST',body:{message:question},auth:false});
+    assert.equal(answer.data.courseRef,course);assert.ok(answer.data.references.length);
+  }
+  for(const level of [3,4]){
+    const exam=await request('/exams',{method:'POST',body:{level,count:5},auth:false});
+    assert.equal(exam.status,200);assert.equal(exam.data.questions.length,5);
+    assert.ok(exam.data.questions.every(q=>q.answer===undefined&&q.reasoning===undefined));
+    const retrieved=await request(`/exams/${exam.data.id}`,{auth:false});assert.equal(retrieved.status,200);
+    const submission=await request(`/exams/${exam.data.id}/submissions`,{method:'POST',body:{responses:{}},auth:false});
+    assert.equal(submission.status,200);assert.equal(submission.data.saved,false);assert.equal(submission.data.total,5);
+  }
+  for(const id of ['lab-budget-optique','lab-openflow']) {
+    const lab=await request(`/labs/${id}`);assert.equal(lab.status,200);assert.equal(lab.data.correction,undefined);
+    assert.ok(lab.data.files.length);
+    const file=await fetch(`${base}/labs/${id}/files/${lab.data.files[0].name}`);assert.equal(file.status,200);assert.ok((await file.text()).length>30);
+  }
+});
+
+test('nouveaux modules : corrections complètes et simulateurs annoncés',async()=>{
+  for(const id of ['modulation-avancee','satellite-iot','bgp-mpls','vpn-qos','dimensionnement-fiabilite','automatisation-reseau']){
+    const course=await request(`/courses/${id}`,{auth:false});assert.equal(course.status,200);
+    const quiz=await request(`/quizzes/quiz-${id}`,{auth:false});assert.equal(quiz.status,200);
+    assert.ok(quiz.data.questions.every(q=>q.answer===undefined&&q.explanation===undefined&&q.reasoning===undefined&&q.pitfalls===undefined));
+    const full=catalog.quizzes.find(q=>q.id===`quiz-${id}`);
+    const result=await request(`/quizzes/quiz-${id}/submissions`,{method:'POST',body:{responses:Object.fromEntries(full.questions.map(q=>[q.id,q.answer]))},auth:false});
+    assert.equal(result.data.percent,100);assert.ok(result.data.details.every(q=>q.reasoning&&q.pitfalls&&q.courseRef===id));
+  }
+  for(const [message,course] of [['Explique BGP','bgp-mpls'],['Explique MPLS','bgp-mpls'],['Explique IPsec','vpn-qos']]){
+    const answer=await request('/assistant',{method:'POST',body:{message},auth:false});assert.equal(answer.data.courseRef,course);
+  }
+  for(const id of ['lab-ebgp','lab-inventaire-python','lab-capacite','lab-pile-mpls','lab-vpn-wireguard']){
+    const result=await request(`/labs/${id}`,{auth:false});assert.equal(result.status,200);assert.ok(result.data.files.length);assert.equal(result.data.correction,undefined);
+  }
 });

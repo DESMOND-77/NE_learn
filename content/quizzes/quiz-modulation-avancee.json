@@ -1,0 +1,88 @@
+{
+  "id": "quiz-modulation-avancee",
+  "title": "Quiz — Modulation analogique, QAM et OFDM",
+  "courseId": "modulation-avancee",
+  "level": 4,
+  "duration": "10–15 min",
+  "passingPercent": 70,
+  "questions": [
+    {
+      "id": "quiz-modulation-avancee-q1",
+      "type": "single",
+      "prompt": "Quelle grandeur varie dans l’AM ?",
+      "answer": 0,
+      "explanation": "L’amplitude de la porteuse est modulée.",
+      "reasoning": "Lire le facteur multiplicatif dans la formule AM.",
+      "pitfalls": "Ne pas attribuer à l’AM une variation de fréquence.",
+      "courseRef": "modulation-avancee",
+      "topic": "modulation avancee",
+      "options": [
+        "L’amplitude de la porteuse",
+        "Le nom du réseau",
+        "La vitesse de la lumière"
+      ]
+    },
+    {
+      "id": "quiz-modulation-avancee-q2",
+      "type": "numeric",
+      "prompt": "Combien de bits par symbole transporte idéalement 16-QAM ?",
+      "answer": 4,
+      "explanation": "log₂(16) = 4.",
+      "reasoning": "Compter les états et prendre leur logarithme en base 2.",
+      "pitfalls": "Ne pas confondre états et bits.",
+      "courseRef": "modulation-avancee",
+      "topic": "modulation avancee",
+      "unit": "bits"
+    },
+    {
+      "id": "quiz-modulation-avancee-q3",
+      "type": "numeric",
+      "prompt": "Avec une durée utile T = 1 ms, quel espacement orthogonal Δf en Hz ?",
+      "answer": 1000,
+      "explanation": "1 / 0,001 s = 1 000 Hz.",
+      "reasoning": "Convertir la milliseconde en seconde avant inversion.",
+      "pitfalls": "Ne pas répondre 1 Hz sans convertir.",
+      "courseRef": "modulation-avancee",
+      "topic": "modulation avancee",
+      "unit": "Hz"
+    },
+    {
+      "id": "quiz-modulation-avancee-q4",
+      "type": "boolean",
+      "prompt": "Le préfixe cyclique est gratuit en temps de transmission.",
+      "answer": false,
+      "explanation": "Il ajoute une durée de garde.",
+      "reasoning": "Comparer la durée utile à la durée totale du symbole.",
+      "pitfalls": "Ne pas assimiler temps de garde et données utiles.",
+      "courseRef": "modulation-avancee",
+      "topic": "modulation avancee"
+    },
+    {
+      "id": "quiz-modulation-avancee-q5",
+      "type": "single",
+      "prompt": "En FM sinusoïdale, β vaut déviation de fréquence divisée par :",
+      "answer": 0,
+      "explanation": "β = Δf / fₘ pour ce modèle.",
+      "reasoning": "Repérer la fréquence du message dans la phase.",
+      "pitfalls": "Ne pas utiliser la fréquence porteuse dans ce rapport.",
+      "courseRef": "modulation-avancee",
+      "topic": "modulation avancee",
+      "options": [
+        "La fréquence du message",
+        "La puissance reçue",
+        "La durée de garde"
+      ]
+    },
+    {
+      "id": "quiz-modulation-avancee-q6",
+      "type": "boolean",
+      "prompt": "Une constellation idéale donne à elle seule le débit applicatif garanti.",
+      "answer": false,
+      "explanation": "Codage, pilotes, canal et surcharge influencent le débit réel.",
+      "reasoning": "Distinguer nombre de bits par symbole et débit utile.",
+      "pitfalls": "Ne pas déduire une garantie du seul ordre QAM.",
+      "courseRef": "modulation-avancee",
+      "topic": "modulation avancee"
+    }
+  ]
+}

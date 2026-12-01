@@ -1,0 +1,120 @@
+{
+  "id": "sdn-nfv",
+  "title": "SDN, NFV et ingénierie réseau",
+  "subtitle": "Séparer contrôle et transfert, virtualiser des fonctions et vérifier les hypothèses de déploiement.",
+  "level": 4,
+  "discipline": "ingénierie",
+  "duration": "105 min",
+  "prerequisites": [
+    "Commutation Ethernet et VLAN",
+    "Notions Linux et virtualisation"
+  ],
+  "objectives": [
+    "Distinguer plans de contrôle, transfert et gestion",
+    "Expliquer contrôleur et interfaces SDN sans supposer un protocole unique",
+    "Comparer fonction virtuelle et réseau programmable",
+    "Évaluer disponibilité et sécurité d’une architecture"
+  ],
+  "skills": [
+    "Architecture SDN",
+    "Fonctions réseau virtualisées",
+    "Diagnostic des flux"
+  ],
+  "quizId": "quiz-sdn-nfv",
+  "lessons": [
+    {
+      "id": "plans",
+      "title": "Plans et interfaces",
+      "duration": "35 min",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Le plan de données transfère les paquets selon l'état installé ; le plan de contrôle calcule ou distribue cet état ; le plan de gestion configure et supervise. Cette séparation est conceptuelle : un équipement réel peut héberger plusieurs plans."
+        },
+        {
+          "type": "paragraph",
+          "text": "Dans une architecture SDN, un contrôleur peut offrir une vue logique du réseau et programmer des équipements via une interface dite southbound. Les applications utilisent des interfaces northbound. OpenFlow est un exemple de protocole southbound, pas un synonyme obligatoire de SDN."
+        },
+        {
+          "type": "note",
+          "variant": "warning",
+          "title": "Centralisation logique",
+          "text": "Un contrôleur logiquement centralisé peut être distribué physiquement. Sa perte, la cohérence entre instances et le comportement des équipements isolés doivent être étudiés."
+        }
+      ]
+    },
+    {
+      "id": "fonctions",
+      "title": "NFV et cycle de vie",
+      "duration": "35 min",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "La virtualisation des fonctions réseau (NFV) exécute des fonctions comme pare-feu ou routeur sur une infrastructure virtualisée. Une fonction réseau virtualisée (VNF) et une fonction native du cloud (CNF) ont des modes d'empaquetage et de gestion différents ; une fonction peut aussi rester sur un équipement physique."
+        },
+        {
+          "type": "paragraph",
+          "text": "SDN concerne la programmabilité et le contrôle du réseau ; NFV concerne le déploiement de fonctions sur des ressources virtualisées. Ils peuvent coopérer mais aucun n'exige automatiquement l'autre. Orchestration, placement, capacité, état, mises à jour et observabilité doivent être planifiés."
+        },
+        {
+          "type": "note",
+          "variant": "warning",
+          "title": "Performance",
+          "text": "La virtualisation n’assure ni débit ni disponibilité. Mesurer latence, pertes, goulots CPU et comportement en panne dans les conditions réelles."
+        }
+      ]
+    },
+    {
+      "id": "diagnostic",
+      "title": "Expérimenter et sécuriser",
+      "duration": "35 min",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Pour diagnostiquer, confronter intention, état du contrôleur, règles effectivement installées, compteurs de paquets et observations des hôtes. Les priorités des règles, leur durée de vie et le comportement par défaut peuvent modifier le résultat."
+        },
+        {
+          "type": "paragraph",
+          "text": "Isoler les accès de gestion, authentifier les interfaces, appliquer le moindre privilège et protéger les communications. Tester la perte du contrôleur, sauvegarder les configurations et mesurer le rétablissement avant production."
+        },
+        {
+          "type": "note",
+          "variant": "warning",
+          "title": "Expérimentation locale",
+          "text": "Mininet et Open vSwitch sont des outils externes. Une règle statique OpenFlow locale permet d’observer le plan de données mais ne représente pas, à elle seule, un contrôleur SDN distribué."
+        },
+        {
+          "type": "lab-link",
+          "labId": "lab-openflow",
+          "text": "Passer au laboratoire guidé"
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "RFC 7426 — SDN : layers and architecture terminology",
+      "url": "https://www.rfc-editor.org/rfc/rfc7426",
+      "type": "RFC"
+    },
+    {
+      "title": "ETSI NFV — documentation",
+      "url": "https://www.etsi.org/technologies/nfv",
+      "type": "documentation"
+    },
+    {
+      "title": "Open vSwitch — documentation",
+      "url": "https://docs.openvswitch.org/",
+      "type": "documentation"
+    }
+  ],
+  "revisionSheet": {
+    "keyPoints": [
+      "SDN distingue contrôle et transfert, sans imposer OpenFlow.",
+      "NFV virtualise des fonctions ; elle est complémentaire du SDN.",
+      "Les règles, compteurs, sécurité et pannes du contrôleur doivent être vérifiés."
+    ],
+    "formulas": [],
+    "commands": []
+  }
+}
