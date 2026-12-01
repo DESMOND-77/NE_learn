@@ -1,0 +1,163 @@
+{
+  "id": "lab-pile-mpls",
+  "title": "TP avancé — Comprendre une pile MPLS",
+  "level": 4,
+  "difficulty": "Avancé",
+  "theme": "MPLS",
+  "duration": "90–120 min",
+  "tools": [
+    "Simulateur de pile NE_learn",
+    "Papier"
+  ],
+  "summary": "Manipuler push, swap et pop dans un modèle limité, sans prétendre acheminer des paquets.",
+  "objectives": [
+    "Suivre l’ordre de deux labels",
+    "Distinguer push, swap et pop",
+    "Repérer le fond de pile"
+  ],
+  "prerequisites": [
+    "Cours BGP et transport MPLS"
+  ],
+  "equipment": [
+    "Outil de pile MPLS NE_learn",
+    "Feuille de suivi facultative"
+  ],
+  "scenario": "Une équipe étudie le traitement de labels fictifs avant de comparer une vraie table MPLS sur des équipements autorisés.",
+  "topology": {
+    "nodes": [
+      {
+        "id": "a",
+        "label": "Entrée",
+        "type": "router",
+        "x": 100,
+        "y": 150,
+        "detail": "push 100 puis 200"
+      },
+      {
+        "id": "b",
+        "label": "Transit",
+        "type": "router",
+        "x": 320,
+        "y": 150,
+        "detail": "swap 200 → 300"
+      },
+      {
+        "id": "c",
+        "label": "Sortie",
+        "type": "router",
+        "x": 550,
+        "y": 150,
+        "detail": "pop"
+      }
+    ],
+    "links": [
+      {
+        "from": "a",
+        "to": "b",
+        "label": "pile : 200 → 100"
+      },
+      {
+        "from": "b",
+        "to": "c",
+        "label": "pile : 300 → 100"
+      }
+    ]
+  },
+  "addressing": [
+    {
+      "device": "Maquette",
+      "interface": "—",
+      "ip": "sans objet",
+      "mask": "—",
+      "gateway": "—"
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "title": "Ajouter les étiquettes",
+      "instructions": [
+        "Ouvrir Simulateurs & calculatrices, puis Ingénierie et Manipuler une pile MPLS.",
+        "Depuis une pile vide, saisir 100 et cliquer sur Ajouter ; saisir 200 et ajouter de nouveau."
+      ],
+      "verification": "Pile de tête en premier : 200 → 100 ; 100 est au fond."
+    },
+    {
+      "id": "s2",
+      "title": "Remplacer le label de tête",
+      "instructions": [
+        "Saisir 300, puis choisir Remplacer.",
+        "Relever la pile et le bit de fond de pile affiché."
+      ],
+      "verification": "Pile : 300 → 100 ; 100 reste au fond."
+    },
+    {
+      "id": "s3",
+      "title": "Retirer les labels",
+      "instructions": [
+        "Choisir Retirer puis noter le label restant.",
+        "Retirer encore et vérifier la pile vide."
+      ],
+      "verification": "Après le premier retrait : 100 ; après le second : pile vide."
+    },
+    {
+      "id": "s4",
+      "title": "Analyser les limites",
+      "instructions": [
+        "Essayer de retirer une pile vide et constater le message explicite.",
+        "Expliquer que TTL, distribution des labels et transfert de paquets ne sont pas modélisés."
+      ],
+      "verification": "Erreur explicite, puis compte rendu qui ne prétend pas avoir testé un routeur."
+    }
+  ],
+  "expectedResults": [
+    "Push 100 puis 200 : 200 → 100.",
+    "Swap vers 300 : 300 → 100.",
+    "Deux retraits successifs vident la pile."
+  ],
+  "commonErrors": [
+    {
+      "symptom": "Pile inversée",
+      "cause": "Le label ajouté en tête a été placé au fond.",
+      "fix": "Relire l’ordre affiché : tête en premier."
+    },
+    {
+      "symptom": "Opération impossible",
+      "cause": "Retrait ou remplacement sur pile vide.",
+      "fix": "Ajouter un label avant swap ou pop."
+    }
+  ],
+  "validation": {
+    "checklist": [
+      "Pile initiale construite",
+      "Swap vérifié",
+      "Fond de pile identifié",
+      "Retraits et erreur vérifiés",
+      "Limites du modèle documentées"
+    ],
+    "question": {
+      "prompt": "Après push 100 puis push 200, quel est le label de tête ?",
+      "options": [
+        "200",
+        "100",
+        "Aucun label"
+      ],
+      "answer": 0
+    }
+  },
+  "correction": "Push ajoute en tête : 200 → 100. Le bit de fond de pile est positionné sur 100. Swap remplace la tête 200 par 300 ; pop retire la tête et conserve la suite. Le modèle ne traite ni TTL ni routage.",
+  "files": [
+    {
+      "name": "suivi-pile-mpls.csv",
+      "type": "csv",
+      "content": "operation;label;pile_attendue_tete_en_premier\npush;100;100\npush;200;200 > 100\nswap;300;300 > 100\npop;;100\npop;;vide\n"
+    }
+  ],
+  "references": [
+    {
+      "title": "RFC 3032 — MPLS Label Stack Encoding",
+      "url": "https://www.rfc-editor.org/rfc/rfc3032"
+    }
+  ],
+  "integrationNote": "Simulation abstraite dans NE_learn : aucun paquet n’est émis et aucun routeur n’est configuré. Pour un réseau MPLS réel, utiliser des équipements ou simulateurs externes compatibles."
+}

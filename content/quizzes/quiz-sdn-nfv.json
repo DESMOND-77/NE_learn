@@ -1,0 +1,101 @@
+{
+  "id": "quiz-sdn-nfv",
+  "title": "Quiz — SDN et NFV",
+  "courseId": "sdn-nfv",
+  "level": 4,
+  "duration": "10–15 min",
+  "passingPercent": 70,
+  "questions": [
+    {
+      "id": "quiz-sdn-nfv-q1",
+      "type": "single",
+      "prompt": "Quel plan transfère les paquets selon les règles installées ?",
+      "answer": 0,
+      "explanation": "Le plan de données effectue le transfert.",
+      "reasoning": "Séparer décision et exécution.",
+      "pitfalls": "Le contrôle peut installer les règles sans transférer chaque paquet.",
+      "courseRef": "sdn-nfv",
+      "topic": "SDN / NFV",
+      "options": [
+        "Données",
+        "Gestion",
+        "Politique commerciale"
+      ]
+    },
+    {
+      "id": "quiz-sdn-nfv-q2",
+      "type": "boolean",
+      "prompt": "SDN impose obligatoirement OpenFlow.",
+      "answer": false,
+      "explanation": "OpenFlow est un exemple, pas une obligation.",
+      "reasoning": "Les interfaces southbound peuvent être différentes.",
+      "pitfalls": "Ne pas confondre architecture et protocole.",
+      "courseRef": "sdn-nfv",
+      "topic": "SDN / NFV"
+    },
+    {
+      "id": "quiz-sdn-nfv-q3",
+      "type": "single",
+      "prompt": "Quel est le rôle principal de NFV ?",
+      "answer": 0,
+      "explanation": "NFV déploie des fonctions réseau sur une infrastructure virtualisée.",
+      "reasoning": "Distinguer fonctions déployées et contrôle du réseau.",
+      "pitfalls": "NFV ne signifie pas absence totale de matériel.",
+      "courseRef": "sdn-nfv",
+      "topic": "SDN / NFV",
+      "options": [
+        "Virtualiser des fonctions réseau",
+        "Attribuer les noms de domaine",
+        "Remplacer toutes les fibres"
+      ]
+    },
+    {
+      "id": "quiz-sdn-nfv-q4",
+      "type": "boolean",
+      "prompt": "Un contrôleur logiquement centralisé doit être un serveur physique unique.",
+      "answer": false,
+      "explanation": "Il peut être distribué physiquement.",
+      "reasoning": "La vue logique et la réalisation physique sont distinctes.",
+      "pitfalls": "Centralisation logique ne signifie pas absence de redondance.",
+      "courseRef": "sdn-nfv",
+      "topic": "SDN / NFV"
+    },
+    {
+      "id": "quiz-sdn-nfv-q5",
+      "type": "multiple",
+      "prompt": "Quels éléments sont utiles pour diagnostiquer un flux SDN ?",
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "Comparer intention, règles, compteurs et observations.",
+      "reasoning": "Recouper plusieurs plans de preuve.",
+      "pitfalls": "La présence d’une règle ne prouve pas à elle seule le succès de bout en bout.",
+      "courseRef": "sdn-nfv",
+      "topic": "SDN / NFV",
+      "options": [
+        "Règles installées",
+        "Compteurs",
+        "Observations des hôtes",
+        "Uniquement la couleur des câbles"
+      ]
+    },
+    {
+      "id": "quiz-sdn-nfv-q6",
+      "type": "single",
+      "prompt": "Quel risque mérite un test dans une architecture SDN ?",
+      "answer": 0,
+      "explanation": "Tester la perte de contrôleur et le comportement des équipements.",
+      "reasoning": "Définir puis vérifier le comportement en panne.",
+      "pitfalls": "Ne pas supposer que tous les équipements réagissent de la même façon.",
+      "courseRef": "sdn-nfv",
+      "topic": "SDN / NFV",
+      "options": [
+        "Perte du contrôleur",
+        "Incompatibilité du clavier",
+        "Changement de fond d’écran"
+      ]
+    }
+  ]
+}

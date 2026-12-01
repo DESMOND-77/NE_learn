@@ -1,0 +1,8 @@
+import React,{useState} from 'react';
+import {mplsOperation} from '@ne-learn/core/mpls';
+import {Notice} from './ui.jsx';
+export function MplsLab(){
+ const [stack,setStack]=useState([]),[value,setValue]=useState('100'),[error,setError]=useState(''),[last,setLast]=useState('');
+ const apply=action=>{try{const r=mplsOperation(stack,action,value);setStack(r.stack);setError('');setLast(action==='push'?'Label ajouté en tête.':action==='swap'?'Label de tête remplacé.':'Label de tête retiré.');}catch(e){setError(e.message);}};
+ return <div><label>Label entier (16 à 1 048 575)<input type="number" min="16" max="1048575" value={value} onChange={e=>setValue(e.target.value)}/></label><div className="button-row"><button className="btn secondary" onClick={()=>apply('push')}>Ajouter (push)</button><button className="btn secondary" onClick={()=>apply('swap')}>Remplacer (swap)</button><button className="btn secondary" onClick={()=>apply('pop')}>Retirer (pop)</button><button className="btn secondary" onClick={()=>{setStack([]);setError('');setLast('Pile réinitialisée.');}}>Réinitialiser</button></div>{error&&<Notice type="warning">{error}</Notice>}<div className="big-result" aria-live="polite"><span>Pile : tête en premier</span><strong>{stack.length?stack.join(' → '):'Pile vide'}</strong><p>{stack.length?`Fond de pile (S = 1) : ${stack.at(-1)} ; les autres labels ont S = 0.`:'Sans label : l’interprétation suivante dépend du protocole et du contexte.'}</p><p>{last}</p></div><Notice>Modèle d’opérations de pile uniquement : pas de TTL, de plan de contrôle, de labels réservés, de transfert de paquets ni d’équipement connecté. Le bouton ne configure aucun routeur.</Notice></div>;
+}

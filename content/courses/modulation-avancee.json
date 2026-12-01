@@ -1,0 +1,141 @@
+{
+  "id": "modulation-avancee",
+  "title": "Modulation analogique, QAM et OFDM",
+  "subtitle": "Manipuler des modèles idéaux et relier symboles, sous-porteuses et limites du canal.",
+  "level": 4,
+  "discipline": "télécommunications",
+  "duration": "105 min",
+  "prerequisites": [
+    "Signaux, échantillonnage et nombres complexes élémentaires"
+  ],
+  "objectives": [
+    "Comparer AM et FM",
+    "Lire une constellation QAM",
+    "Expliquer la séparation orthogonale des sous-porteuses",
+    "Identifier les hypothèses et les limites des modèles"
+  ],
+  "skills": [
+    "Modulation analogique",
+    "Constellations I/Q",
+    "OFDM"
+  ],
+  "quizId": "quiz-modulation-avancee",
+  "lessons": [
+    {
+      "id": "am-fm",
+      "title": "AM et FM",
+      "duration": "35 min",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "En modulation d’amplitude (AM), l’amplitude de la porteuse varie suivant le message. En modulation de fréquence (FM), c’est sa fréquence instantanée qui varie ; la phase est l’intégrale de cette fréquence. Dans ce modèle, le message est une sinusoïde."
+        },
+        {
+          "type": "formula",
+          "text": "AM : s(t) = A[1 + μ cos(2πfₘt)] cos(2πf꜀t)",
+          "variables": [
+            "A : amplitude de porteuse ; μ : indice de modulation ; fₘ et f꜀ en Hz",
+            "Pour le modèle affiché, 0 ≤ μ ≤ 1 afin d’éviter la surmodulation."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "En FM sinusoïdale : s(t) = A cos(2πf꜀t + β sin(2πfₘt)), où β est l’indice de modulation et la déviation de fréquence vaut βfₘ. La bande occupée dépend de la déviation et du spectre du message ; elle n’est pas calculée par le graphique."
+        },
+        {
+          "type": "interactive",
+          "component": "advanced-modulation",
+          "props": {},
+          "caption": "Manipulation pédagogique : comparer les hypothèses et interpréter les résultats."
+        },
+        {
+          "type": "note",
+          "variant": "warning",
+          "title": "Modèle pédagogique",
+          "text": "Les fréquences et amplitudes affichées sont normalisées ; une liaison réelle exige notamment filtrage, plan de fréquences et respect des règles locales."
+        }
+      ]
+    },
+    {
+      "id": "qam",
+      "title": "Constellations en quadrature",
+      "duration": "35 min",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Une constellation QAM associe un symbole à un point de coordonnées en phase I et en quadrature Q. Idéalement, une constellation de M points représente log₂(M) bits par symbole si M est une puissance de deux. Un mapping précis, par exemple Gray, doit être défini séparément."
+        },
+        {
+          "type": "formula",
+          "text": "Débit binaire brut idéal = débit symbole × log₂(M)",
+          "variables": [
+            "M : nombre d’états ; débit symbole en bauds",
+            "Débit obtenu avant codage correcteur, pilotes, garde et surcharge"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "À débit symbole égal, 16-QAM transporte quatre bits par symbole et 4-QAM deux. Pour une puissance moyenne fixée, les points plus rapprochés peuvent être plus sensibles au bruit et aux erreurs de synchronisation. Le signal reçu dépend aussi du canal et du récepteur."
+        },
+        {
+          "type": "note",
+          "variant": "warning",
+          "title": "Ne pas promettre le débit utile",
+          "text": "La constellation ne suffit pas pour estimer BER ou débit utile ; il faut aussi préciser codage, SNR, ressources et surcharge."
+        }
+      ]
+    },
+    {
+      "id": "ofdm",
+      "title": "Orthogonalité et OFDM",
+      "duration": "35 min",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "OFDM transmet des symboles sur plusieurs sous-porteuses orthogonales pendant une fenêtre utile. Avec une durée utile T, un espacement Δf = 1/T donne des sous-porteuses idéales orthogonales sur cette fenêtre ; leur spectre peut se chevaucher sans interférence dans les conditions idéales."
+        },
+        {
+          "type": "paragraph",
+          "text": "Un préfixe cyclique recopie une partie de la fin du symbole au début. Avec une durée suffisante par rapport à l’étalement temporel et une synchronisation correcte, il aide à gérer les trajets multiples ; il ajoute de la surcharge. La synchronisation fréquentielle reste essentielle."
+        },
+        {
+          "type": "interactive",
+          "component": "advanced-modulation",
+          "props": {},
+          "caption": "Manipulation pédagogique : comparer les hypothèses et interpréter les résultats."
+        },
+        {
+          "type": "note",
+          "variant": "warning",
+          "title": "Le graphique ne transmet rien",
+          "text": "La somme de cosinus est une illustration mathématique, pas une chaîne OFDM complète : pas de FFT, données, canal ni démodulateur."
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "3GPP TS 38.211 — physical channels and modulation",
+      "url": "https://www.3gpp.org/dynareport/38211.htm",
+      "type": "standard"
+    },
+    {
+      "title": "IEEE 802.11 — groupe de travail",
+      "url": "https://www.ieee802.org/11/",
+      "type": "documentation"
+    }
+  ],
+  "revisionSheet": {
+    "keyPoints": [
+      "AM fait varier une amplitude ; FM une fréquence instantanée.",
+      "M états idéaux représentent log₂(M) bits/symbole.",
+      "En OFDM, Δf = 1/T pour la fenêtre utile idéale.",
+      "Le préfixe cyclique coûte du temps et ne corrige pas tout."
+    ],
+    "formulas": [
+      "Débit brut = Rs log₂(M)",
+      "Δf = 1/T"
+    ],
+    "commands": []
+  }
+}

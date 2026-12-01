@@ -9,6 +9,7 @@ export const get=api;
 export const post=(path,body)=>api(path,{method:'POST',body});
 export const put=(path,body)=>api(path,{method:'PUT',body});
 export const patch=(path,body)=>api(path,{method:'PATCH',body});
+export const del=(path,body)=>api(path,{method:'DELETE',body});
 export const fmtDate=(date)=>date?new Date(date).toLocaleDateString('fr-FR',{day:'numeric',month:'short'}):'—';
 export const levelNames={1:'Fondamentaux',2:'Maîtrise des réseaux',3:'Administration',4:'Cycle ingénieur'};
 export const levelColors={1:'green',2:'blue',3:'violet',4:'amber'};

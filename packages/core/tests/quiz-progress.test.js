@@ -13,10 +13,13 @@ const questions = [
 ];
 
 test('sanitizeQuestion retire réponses et explications', () => {
-  const s = sanitizeQuestion(questions[0]);
+  const s = sanitizeQuestion({...questions[0], reasoning:"indice", pitfalls:"piège"});
   assert.equal(s.answer, undefined);
   assert.equal(s.explanation, undefined);
+  assert.equal(s.reasoning, undefined);
+  assert.equal(s.pitfalls, undefined);
   assert.deepEqual(s.options, ['5', '6', '7', '8']);
+  assert.deepEqual(sanitizeQuestion(questions[4]).pairs, [{left:'Liaison'},{left:'Réseau'},{left:'Transport'}]);
 });
 
 test('validateQuestion', () => {

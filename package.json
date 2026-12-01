@@ -4,7 +4,10 @@
   "private": true,
   "description": "NE_learn — plateforme pédagogique interactive dédiée aux réseaux informatiques et aux télécommunications, de la première année au cycle ingénieur.",
   "type": "module",
-  "workspaces": ["apps/*", "packages/*"],
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
   "scripts": {
     "dev": "node --env-file-if-exists=.env scripts/dev.mjs",
     "build": "npm run build --workspace apps/web",
@@ -12,9 +15,12 @@
     "test": "node --test packages/core/tests/*.test.js apps/api/tests/*.test.js",
     "test:e2e": "playwright test --config apps/web/playwright.config.js",
     "backup": "node scripts/backup.mjs",
-    "lint:content": "node scripts/validate-content.mjs"
+    "lint:content": "node scripts/validate-content.mjs",
+    "admin:promote": "node --env-file-if-exists=.env scripts/promote-admin.mjs"
   },
-  "engines": { "node": ">=22.12" },
+  "engines": {
+    "node": ">=22.12"
+  },
   "devDependencies": {
     "@playwright/test": "^1.65.0"
   },

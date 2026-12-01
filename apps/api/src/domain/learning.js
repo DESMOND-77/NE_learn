@@ -1,4 +1,4 @@
-import { randomUUID, randomInt } from 'node:crypto';
+import { randomUUID, randomInt, randomBytes } from 'node:crypto';
 import { gradeQuiz, sanitizeQuestion, buildDashboard } from '@ne-learn/core';
 import { audit } from '../infrastructure/database.js';
 import { HttpError } from '../middleware/security.js';
@@ -8,6 +8,39 @@ export function createLearningService(db,catalog) {
   const quizMap=new Map(catalog.quizzes.map(q=>[q.id,q]));
   const labMap=new Map(catalog.labs.map(l=>[l.id,l]));
   const questionMap=new Map(catalog.quizzes.flatMap(q=>q.questions.map(x=>[x.id,{question:x,quiz:q}])));
+  // Les correspondances sont masquées derrière des jetons aléatoires indépendants
+  // de la position ; aucun index correct n'est exposé au navigateur.
+  const matchChoices=new Map();
+  for (const {question:q} of questionMap.values()) if(q.type==='match') {
+    const choices=q.pairs.map((pair,index)=>({id:randomBytes(18).toString('base64url'),text:pair.right,index}));
+    for(let i=choices.length-1;i>0;i--){const j=randomInt(i+1);[choices[i],choices[j]]=[choices[j],choices[i]];}
+    matchChoices.set(q.id,choices);
+  }
+  function publicQuestion(q){
+    const out=sanitizeQuestion(q);
+    if(q.type==='match'){
+      out.pairs=q.pairs.map(p=>({left:p.left}));
+      out.choices=matchChoices.get(q.id).map(({id,text})=>({id,text}));
+    }
+    return out;
+  }
+  function normalizeResponses(questions,responses){
+    if(!responses || typeof responses!=='object' || Array.isArray(responses)) throw new HttpError(400,'Réponses invalides.');
+    const out={...responses};
+    for(const q of questions) if(q.type==='match' && responses[q.id]!=null){
+      const given=responses[q.id];
+      if(typeof given!=='object'||Array.isArray(given))throw new HttpError(400,'Correspondances invalides. Recharge le quiz.');
+      const lookup=new Map(matchChoices.get(q.id).map(c=>[c.id,c.index]));
+      const mapped={};
+      for(const [key,token] of Object.entries(given)){
+        if(!/^(0|[1-9]\d*)$/.test(key)||Number(key)>=q.pairs.length||typeof token!=='string'||!lookup.has(token))throw new HttpError(400,'Choix invalide ou expiré. Recharge le quiz.');
+        mapped[key]=lookup.get(token);
+      }
+      out[q.id]=mapped;
+    }
+    return out;
+  }
+
   function attempts(userId) {
     return db.prepare('SELECT * FROM quiz_attempts WHERE user_id=? ORDER BY created_at ASC').all(userId).map(r=>({id:r.id,quizId:r.quiz_id,score:r.score,total:r.total,percent:r.percent,byTopic:JSON.parse(r.by_topic),at:r.created_at}));
   }
@@ -37,11 +70,11 @@ export function createLearningService(db,catalog) {
     },
     publicQuiz(id) {
       const quiz=quizMap.get(id);if(!quiz)throw new HttpError(404,'Quiz introuvable.');
-      return {...quiz,questions:quiz.questions.map(sanitizeQuestion)};
+      return {...quiz,questions:quiz.questions.map(publicQuestion)};
     },
     submitQuiz(id,responses,userId) {
       const quiz=quizMap.get(id);if(!quiz)throw new HttpError(404,'Quiz introuvable.');
-      const result=gradeQuiz(quiz.questions,responses);
+      const result=gradeQuiz(quiz.questions,normalizeResponses(quiz.questions,responses));
       const attemptId=saveAttempt(userId,id,result);
       return {...result,attemptId,saved:!!userId,passingPercent:quiz.passingPercent??70,quizId:id,title:quiz.title};
     },
@@ -54,19 +87,19 @@ export function createLearningService(db,catalog) {
       for(let i=candidates.length-1;i>0;i--){const j=randomInt(i+1);[candidates[i],candidates[j]]=[candidates[j],candidates[i]];}
       const selected=candidates.slice(0,count),id=randomUUID(),now=Date.now();
       db.prepare('DELETE FROM exams WHERE expires_at<?').run(now);
-      db.prepare('INSERT INTO exams(id,user_id,question_ids,created_at,expires_at) VALUES(?,?,?,?,?)').run(id,userId,JSON.stringify(selected.map(q=>q.id)),now,now+2*60*60*1000);
-      return {id,level,title:`Examen blanc — ${level?`niveau ${level}`:'tous niveaux'}`,duration:`${count*2} min conseillées`,expiresAt:now+2*60*60*1000,questions:selected.map(sanitizeQuestion)};
+      db.prepare('INSERT INTO exams(id,user_id,question_ids,created_at,expires_at) VALUES(?,?,?,?,?)').run(id,userId ?? null,JSON.stringify(selected.map(q=>q.id)),now,now+2*60*60*1000);
+      return {id,level,title:`Examen blanc — ${level?`niveau ${level}`:'tous niveaux'}`,duration:`${count*2} min conseillées`,expiresAt:now+2*60*60*1000,questions:selected.map(publicQuestion)};
     },
     getExam(id,userId) {
       const row=db.prepare('SELECT * FROM exams WHERE id=? AND expires_at>?').get(id,Date.now());
       if(!row || (row.user_id && row.user_id!==userId))throw new HttpError(404,'Examen introuvable ou expiré.');
-      return {id,title:'Examen blanc',questions:JSON.parse(row.question_ids).map(qid=>sanitizeQuestion(questionMap.get(qid).question))};
+      return {id,title:'Examen blanc',questions:JSON.parse(row.question_ids).map(qid=>publicQuestion(questionMap.get(qid).question))};
     },
     submitExam(id,responses,userId) {
       const row=db.prepare('SELECT * FROM exams WHERE id=? AND expires_at>?').get(id,Date.now());
       if(!row || (row.user_id && row.user_id!==userId))throw new HttpError(404,'Examen introuvable ou expiré.');
       const questions=JSON.parse(row.question_ids).map(qid=>questionMap.get(qid).question);
-      const result=gradeQuiz(questions,responses),attemptId=saveAttempt(userId,`exam:${id}`,result);
+      const result=gradeQuiz(questions,normalizeResponses(questions,responses)),attemptId=saveAttempt(userId,`exam:${id}`,result);
       return {...result,attemptId,saved:!!userId,passingPercent:70,quizId:`exam:${id}`,title:'Examen blanc'};
     },
     publicLab(id) {

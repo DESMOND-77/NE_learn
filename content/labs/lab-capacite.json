@@ -1,0 +1,151 @@
+{
+  "id": "lab-capacite",
+  "title": "TP avancé — Dimensionner un lien et sa disponibilité",
+  "level": 4,
+  "difficulty": "Avancé",
+  "theme": "Dimensionnement",
+  "duration": "90–120 min",
+  "tools": [
+    "Calculateurs NE_learn",
+    "Tableur ou papier"
+  ],
+  "summary": "Comparer une capacité nominale et une cible de réserve, puis estimer une indisponibilité théorique.",
+  "objectives": [
+    "Calculer une marge de capacité",
+    "Évaluer l’impact d’une croissance",
+    "Interpréter une disponibilité avec ses hypothèses"
+  ],
+  "prerequisites": [
+    "Cours Dimensionnement, disponibilité et cloud",
+    "Pourcentages"
+  ],
+  "equipment": [
+    "Calculateur NE_learn ou tableur",
+    "Données fictives du scénario"
+  ],
+  "scenario": "Une liaison nominale de 100 Mbit/s transporte en moyenne 70 Mbit/s. L’équipe souhaite conserver 20 % de réserve puis évaluer une croissance et un modèle de disponibilité.",
+  "topology": {
+    "nodes": [
+      {
+        "id": "a",
+        "label": "Site A",
+        "type": "server",
+        "x": 120,
+        "y": 150,
+        "detail": "70 Mbit/s"
+      },
+      {
+        "id": "b",
+        "label": "Site B",
+        "type": "server",
+        "x": 510,
+        "y": 150,
+        "detail": "Lien 100 Mbit/s"
+      }
+    ],
+    "links": [
+      {
+        "from": "a",
+        "to": "b",
+        "label": "liaison fictive"
+      }
+    ]
+  },
+  "addressing": [
+    {
+      "device": "Lien",
+      "interface": "—",
+      "ip": "sans objet",
+      "mask": "—",
+      "gateway": "—"
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "title": "Poser le modèle",
+      "instructions": [
+        "Noter trafic moyen 70 Mbit/s, capacité 100 Mbit/s et réserve cible 20 %.",
+        "Calculer utilisation, capacité exploitable et capacité minimale."
+      ],
+      "verification": "70 % d’utilisation, 80 Mbit/s exploitables et 87,5 Mbit/s minimum."
+    },
+    {
+      "id": "s2",
+      "title": "Étudier une croissance",
+      "instructions": [
+        "Remplacer le trafic moyen par 90 Mbit/s sans changer le lien ni la réserve.",
+        "Calculer la capacité minimale et expliquer le dépassement."
+      ],
+      "verification": "90 / 0,8 = 112,5 Mbit/s : la cible n’est plus respectée."
+    },
+    {
+      "id": "s3",
+      "title": "Estimer la disponibilité",
+      "instructions": [
+        "Saisir fonctionnement moyen 999 h, réparation moyenne 1 h et horizon 8 760 h.",
+        "Vérifier le résultat avec le calculateur Ingénierie."
+      ],
+      "verification": "A = 99,9 % et 8,76 h d’indisponibilité moyenne théorique."
+    },
+    {
+      "id": "s4",
+      "title": "Discuter les limites",
+      "instructions": [
+        "Lister les données manquantes : pics, surcharge, croissance, dépendances et durée des interventions.",
+        "Rédiger une recommandation distinguant estimation et engagement contractuel."
+      ],
+      "verification": "La conclusion n’annonce aucune garantie de disponibilité."
+    }
+  ],
+  "expectedResults": [
+    "Capacité minimale nominale : 87,5 Mbit/s.",
+    "Capacité minimale après croissance : 112,5 Mbit/s.",
+    "Modèle de disponibilité : 99,9 %, soit 8,76 h attendues sur 8 760 h."
+  ],
+  "commonErrors": [
+    {
+      "symptom": "Capacité minimale 84 Mbit/s",
+      "cause": "La réserve a été ajoutée au trafic au lieu d’être retirée de la capacité.",
+      "fix": "Diviser le trafic par 0,8."
+    },
+    {
+      "symptom": "Garantie de service annoncée",
+      "cause": "L’espérance a été prise pour un engagement contractuel.",
+      "fix": "Préciser hypothèses, mesures et limites."
+    }
+  ],
+  "validation": {
+    "checklist": [
+      "Hypothèses et unités notées",
+      "Calcul nominal reproduit",
+      "Croissance évaluée",
+      "Disponibilité estimée",
+      "Limites et recommandation documentées"
+    ],
+    "question": {
+      "prompt": "Quelle capacité minimale respecte 20 % de réserve pour un trafic de 90 Mbit/s ?",
+      "options": [
+        "112,5 Mbit/s",
+        "108 Mbit/s",
+        "90 Mbit/s"
+      ],
+      "answer": 0
+    }
+  },
+  "correction": "Avec 20 % de réserve, 80 % de la capacité est exploitable : 90 / 0,8 = 112,5 Mbit/s. La disponibilité A = 999 / 1000 = 0,999 conduit à une indisponibilité moyenne attendue de 8,76 h sur 8 760 h, dans ce modèle.",
+  "files": [
+    {
+      "name": "scenario-capacite.csv",
+      "type": "csv",
+      "content": "scenario;trafic_mbit_s;capacite_mbit_s;reserve_pct\nnominal;70;100;20\ncroissance;90;100;20\n"
+    }
+  ],
+  "references": [
+    {
+      "title": "Google SRE — availability",
+      "url": "https://sre.google/sre-book/availability-table/"
+    }
+  ],
+  "integrationNote": "Exercice de dimensionnement sur données fictives ; aucun trafic réel ni panne n’est généré par la plateforme."
+}

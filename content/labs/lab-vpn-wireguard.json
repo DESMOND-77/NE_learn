@@ -1,0 +1,197 @@
+{
+  "id": "lab-vpn-wireguard",
+  "title": "TP avancé — Tester un VPN WireGuard isolé",
+  "level": 4,
+  "difficulty": "Avancé",
+  "theme": "VPN",
+  "duration": "90–120 min",
+  "tools": [
+    "Linux",
+    "WireGuard",
+    "iproute2"
+  ],
+  "summary": "Construire deux espaces réseau isolés et vérifier un tunnel WireGuard sans réseau de production.",
+  "objectives": [
+    "Créer deux pairs à clés générées localement",
+    "Vérifier la connectivité et les compteurs du tunnel",
+    "Restaurer et nettoyer la VM de laboratoire"
+  ],
+  "prerequisites": [
+    "Linux et notions de VPN",
+    "VM Linux dédiée avec accès administrateur",
+    "iproute2, ping et WireGuard installés et pris en charge par le noyau"
+  ],
+  "equipment": [
+    "VM Linux jetable et isolée",
+    "Outils ip, ping et wg",
+    "Aucune clé ni interface de production"
+  ],
+  "scenario": "Une équipe valide deux pairs VPN sur une maquette entièrement locale avant d’envisager un déploiement réel.",
+  "topology": {
+    "nodes": [
+      {
+        "id": "a",
+        "label": "Pair A",
+        "type": "pc",
+        "x": 120,
+        "y": 150,
+        "detail": "10.201.0.1"
+      },
+      {
+        "id": "b",
+        "label": "Pair B",
+        "type": "pc",
+        "x": 510,
+        "y": 150,
+        "detail": "10.201.0.2"
+      }
+    ],
+    "links": [
+      {
+        "from": "a",
+        "to": "b",
+        "label": "WireGuard sur veth"
+      }
+    ]
+  },
+  "addressing": [
+    {
+      "device": "Pair A",
+      "interface": "wg0",
+      "ip": "10.201.0.1",
+      "mask": "255.255.255.0",
+      "gateway": "—"
+    },
+    {
+      "device": "Pair B",
+      "interface": "wg0",
+      "ip": "10.201.0.2",
+      "mask": "255.255.255.0",
+      "gateway": "—"
+    },
+    {
+      "device": "Transport",
+      "interface": "veth",
+      "ip": "10.200.0.1 / .2",
+      "mask": "255.255.255.252",
+      "gateway": "—"
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "title": "Préparer une VM isolée",
+      "instructions": [
+        "Vérifier que le noyau et les outils WireGuard, iproute2 et ping sont installés selon la documentation de la distribution.",
+        "Ouvrir un shell administrateur dans une VM jetable isolée. Ne pas utiliser ce guide sur une machine de production.",
+        "Vérifier que les noms ne-vpn-a et ne-vpn-b ne sont pas déjà utilisés ; sinon arrêter et choisir une VM propre."
+      ],
+      "verification": "Les outils sont disponibles et les noms ne sont pas présents."
+    },
+    {
+      "id": "s2",
+      "title": "Créer le tunnel",
+      "instructions": [
+        "Dans le même shell privilégié, exécuter les commandes téléchargées ou ci-dessous, ligne par ligne.",
+        "Les clés sont générées dans un dossier temporaire accessible au seul administrateur grâce à umask 077. Ne pas afficher ni partager les clés privées.",
+        "Si une commande échoue, arrêter et analyser l’erreur avant de continuer."
+      ],
+      "verification": "Deux espaces, un lien veth et une interface wg0 par espace sont créés.",
+      "commands": [
+        {
+          "title": "Shell administrateur dans la VM",
+          "language": "bash",
+          "code": "# Uniquement dans une VM de laboratoire isolée, après sudo -i.\n# Ne pas exécuter si ne-vpn-a ou ne-vpn-b existe déjà.\nip netns list\numask 077\nNE_KEYS=$(mktemp -d)\nwg genkey > \"$NE_KEYS/a.key\"\nwg pubkey < \"$NE_KEYS/a.key\" > \"$NE_KEYS/a.pub\"\nwg genkey > \"$NE_KEYS/b.key\"\nwg pubkey < \"$NE_KEYS/b.key\" > \"$NE_KEYS/b.pub\"\nip netns add ne-vpn-a\nip netns add ne-vpn-b\nip link add ne-veth-a type veth peer name ne-veth-b\nip link set ne-veth-a netns ne-vpn-a\nip link set ne-veth-b netns ne-vpn-b\nip -n ne-vpn-a addr add 10.200.0.1/30 dev ne-veth-a\nip -n ne-vpn-b addr add 10.200.0.2/30 dev ne-veth-b\nip -n ne-vpn-a link set lo up\nip -n ne-vpn-b link set lo up\nip -n ne-vpn-a link set ne-veth-a up\nip -n ne-vpn-b link set ne-veth-b up\nip -n ne-vpn-a link add wg0 type wireguard\nip -n ne-vpn-b link add wg0 type wireguard\nip -n ne-vpn-a addr add 10.201.0.1/24 dev wg0\nip -n ne-vpn-b addr add 10.201.0.2/24 dev wg0\nip netns exec ne-vpn-a wg set wg0 listen-port 51820 private-key \"$NE_KEYS/a.key\" peer \"$(cat \"$NE_KEYS/b.pub\")\" allowed-ips 10.201.0.2/32 endpoint 10.200.0.2:51820\nip netns exec ne-vpn-b wg set wg0 listen-port 51820 private-key \"$NE_KEYS/b.key\" peer \"$(cat \"$NE_KEYS/a.pub\")\" allowed-ips 10.201.0.1/32 endpoint 10.200.0.1:51820\nip -n ne-vpn-a link set wg0 up\nip -n ne-vpn-b link set wg0 up\n"
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "title": "Vérifier les échanges",
+      "instructions": [
+        "Tester les deux directions avec ping et lire wg show.",
+        "Vérifier un handshake récent et les compteurs de transfert après le trafic.",
+        "Le premier ping peut être retardé par l’établissement initial ; relancer après quelques secondes si nécessaire."
+      ],
+      "verification": "Les pings passent ; handshake et compteurs sont visibles sur les deux pairs.",
+      "commands": [
+        {
+          "title": "Shell administrateur dans la VM",
+          "language": "bash",
+          "code": "# Dans le même shell privilégié de la VM dédiée.\nip netns exec ne-vpn-a ping -c 3 10.201.0.2\nip netns exec ne-vpn-b ping -c 3 10.201.0.1\nip netns exec ne-vpn-a wg show wg0\nip netns exec ne-vpn-b wg show wg0\n"
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "title": "Nettoyer et conclure",
+      "instructions": [
+        "Supprimer uniquement les deux espaces créés pour ce TP : leurs interfaces sont détruites avec eux.",
+        "Identifier puis supprimer le dossier temporaire de clés de ce TP selon la procédure de la VM ; fermer le shell privilégié.",
+        "Noter que ce TP utilise WireGuard, pas IPsec, et ne configure ni routeur externe ni accès Internet."
+      ],
+      "verification": "Espaces et clés de laboratoire supprimés ; preuves et limites documentées.",
+      "commands": [
+        {
+          "title": "Shell administrateur dans la VM",
+          "language": "bash",
+          "code": "# Uniquement si ces espaces ont été créés pour ce TP et dans le même shell.\nip netns del ne-vpn-a\nip netns del ne-vpn-b\n# Effacer les clés temporaires de ce TP après vérification du chemin.\nprintf 'Clés temporaires : %s\\n' \"$NE_KEYS\"\n# Examiner ce chemin puis supprimer le dossier par une méthode adaptée à la VM.\n"
+        }
+      ]
+    }
+  ],
+  "expectedResults": [
+    "Transport veth et interfaces wg0 actifs dans les deux espaces.",
+    "Ping dans les deux sens et compteurs WireGuard après trafic.",
+    "Nettoyage des espaces et clés temporaires."
+  ],
+  "commonErrors": [
+    {
+      "symptom": "Aucun handshake",
+      "cause": "Endpoint, clé publique, port ou liaison veth erroné.",
+      "fix": "Vérifier les adresses, clés publiques et états ; ne jamais publier les clés privées."
+    },
+    {
+      "symptom": "Interface non créée",
+      "cause": "Support WireGuard ou outils absents.",
+      "fix": "Consulter la documentation du noyau et de la distribution ; arrêter si la VM n’est pas adaptée."
+    }
+  ],
+  "validation": {
+    "checklist": [
+      "VM dédiée isolée et outils vérifiés",
+      "Clés et espaces de laboratoire créés",
+      "Pings et handshake observés",
+      "Compteurs enregistrés sans secrets",
+      "Espaces et clés temporaires supprimés"
+    ],
+    "question": {
+      "prompt": "Qu’indiquent des compteurs de transfert qui augmentent après le ping ?",
+      "options": [
+        "Du trafic a été échangé par le pair WireGuard",
+        "Que tout Internet est sécurisé",
+        "Que le tunnel utilise nécessairement IPsec"
+      ],
+      "answer": 0
+    }
+  },
+  "correction": "Le ping déclenche un échange sur le tunnel et les compteurs WireGuard évoluent. Cela ne prouve ni la sécurité globale de la machine ni le fonctionnement d’IPsec : WireGuard est un protocole VPN distinct. La maquette reste limitée aux deux espaces réseau.",
+  "files": [
+    {
+      "name": "procedure-wireguard.txt",
+      "type": "txt",
+      "content": "# Uniquement dans une VM de laboratoire isolée, après sudo -i.\n# Ne pas exécuter si ne-vpn-a ou ne-vpn-b existe déjà.\nip netns list\numask 077\nNE_KEYS=$(mktemp -d)\nwg genkey > \"$NE_KEYS/a.key\"\nwg pubkey < \"$NE_KEYS/a.key\" > \"$NE_KEYS/a.pub\"\nwg genkey > \"$NE_KEYS/b.key\"\nwg pubkey < \"$NE_KEYS/b.key\" > \"$NE_KEYS/b.pub\"\nip netns add ne-vpn-a\nip netns add ne-vpn-b\nip link add ne-veth-a type veth peer name ne-veth-b\nip link set ne-veth-a netns ne-vpn-a\nip link set ne-veth-b netns ne-vpn-b\nip -n ne-vpn-a addr add 10.200.0.1/30 dev ne-veth-a\nip -n ne-vpn-b addr add 10.200.0.2/30 dev ne-veth-b\nip -n ne-vpn-a link set lo up\nip -n ne-vpn-b link set lo up\nip -n ne-vpn-a link set ne-veth-a up\nip -n ne-vpn-b link set ne-veth-b up\nip -n ne-vpn-a link add wg0 type wireguard\nip -n ne-vpn-b link add wg0 type wireguard\nip -n ne-vpn-a addr add 10.201.0.1/24 dev wg0\nip -n ne-vpn-b addr add 10.201.0.2/24 dev wg0\nip netns exec ne-vpn-a wg set wg0 listen-port 51820 private-key \"$NE_KEYS/a.key\" peer \"$(cat \"$NE_KEYS/b.pub\")\" allowed-ips 10.201.0.2/32 endpoint 10.200.0.2:51820\nip netns exec ne-vpn-b wg set wg0 listen-port 51820 private-key \"$NE_KEYS/b.key\" peer \"$(cat \"$NE_KEYS/a.pub\")\" allowed-ips 10.201.0.1/32 endpoint 10.200.0.1:51820\nip -n ne-vpn-a link set wg0 up\nip -n ne-vpn-b link set wg0 up\n\n# Vérification\n# Dans le même shell privilégié de la VM dédiée.\nip netns exec ne-vpn-a ping -c 3 10.201.0.2\nip netns exec ne-vpn-b ping -c 3 10.201.0.1\nip netns exec ne-vpn-a wg show wg0\nip netns exec ne-vpn-b wg show wg0\n\n# Nettoyage\n# Uniquement si ces espaces ont été créés pour ce TP et dans le même shell.\nip netns del ne-vpn-a\nip netns del ne-vpn-b\n# Effacer les clés temporaires de ce TP après vérification du chemin.\nprintf 'Clés temporaires : %s\\n' \"$NE_KEYS\"\n# Examiner ce chemin puis supprimer le dossier par une méthode adaptée à la VM.\n"
+    }
+  ],
+  "references": [
+    {
+      "title": "WireGuard — quick start",
+      "url": "https://www.wireguard.com/quickstart/"
+    },
+    {
+      "title": "WireGuard — network namespaces",
+      "url": "https://www.wireguard.com/netns/"
+    }
+  ],
+  "integrationNote": "Manipulation externe dans une VM Linux jetable, isolée et administrée par l’étudiant. Le navigateur ne crée pas de tunnel. Les commandes dépendent du noyau et des paquets installés ; elles doivent être testées sur la distribution choisie avant utilisation."
+}

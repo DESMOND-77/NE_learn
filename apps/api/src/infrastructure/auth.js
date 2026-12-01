@@ -34,8 +34,13 @@ export function createAuthService(db) {
       if (db.prepare('SELECT id FROM users WHERE email = ?').get(email)) throw new AuthError('Impossible de créer ce compte avec ces informations.', 409);
       const passwordHash = await hashPassword(input.password);
       const user = { id: randomUUID(), email, name: input.name.trim(), password_hash: passwordHash, role: 'student', academic_level: [1,2,3,4].includes(input.academicLevel) ? input.academicLevel : 1, created_at: new Date().toISOString() };
-      db.prepare('INSERT INTO users(id,email,name,password_hash,role,academic_level,created_at) VALUES(?,?,?,?,?,?,?)')
-        .run(user.id,user.email,user.name,user.password_hash,user.role,user.academic_level,user.created_at);
+      try {
+        db.prepare('INSERT INTO users(id,email,name,password_hash,role,academic_level,created_at) VALUES(?,?,?,?,?,?,?)')
+          .run(user.id,user.email,user.name,user.password_hash,user.role,user.academic_level,user.created_at);
+      } catch(e) {
+        if(db.prepare('SELECT 1 FROM users WHERE email=?').get(email)) throw new AuthError('Impossible de créer ce compte avec ces informations.',409);
+        throw e;
+      }
       audit(db, 'auth.register', { userId: user.id, ip });
       return publicUser(user);
     },
@@ -46,10 +51,18 @@ export function createAuthService(db) {
       if (!await verifyPassword(password, user.password_hash)) { audit(db,'auth.login_failed',{userId:user.id,ip}); throw new AuthError('Identifiants incorrects.',401); }
       const token = randomBytes(32).toString('base64url');
       const expires = Date.now() + SESSION_MS;
-      db.prepare('DELETE FROM sessions WHERE expires_at < ?').run(Date.now());
-      db.prepare('INSERT INTO sessions(token_hash,user_id,expires_at,created_at) VALUES(?,?,?,?)').run(hashToken(token),user.id,expires,new Date().toISOString());
-      audit(db,'auth.login',{userId:user.id,ip});
-      return { token, expires, user: publicUser(user) };
+      // Le hachage peut avoir changé pendant la vérification asynchrone : ne pas
+      // recréer une session avec un ancien mot de passe après révocation.
+      db.exec('BEGIN IMMEDIATE');
+      try {
+        const current=db.prepare('SELECT * FROM users WHERE id=?').get(user.id);
+        if(!current || current.password_hash!==user.password_hash)throw new AuthError('Identifiants incorrects.',401);
+        db.prepare('DELETE FROM sessions WHERE expires_at < ?').run(Date.now());
+        db.prepare('INSERT INTO sessions(token_hash,user_id,expires_at,created_at) VALUES(?,?,?,?)').run(hashToken(token),user.id,expires,new Date().toISOString());
+        audit(db,'auth.login',{userId:user.id,ip});
+        db.exec('COMMIT');
+        return { token, expires, user: publicUser(current) };
+      } catch(e) { db.exec('ROLLBACK'); throw e; }
     },
     userFromToken(token) {
       if (!token || typeof token !== 'string' || token.length > 256) return null;
@@ -61,6 +74,24 @@ export function createAuthService(db) {
       const row = db.prepare('SELECT user_id FROM sessions WHERE token_hash=?').get(hashToken(token));
       db.prepare('DELETE FROM sessions WHERE token_hash=?').run(hashToken(token));
       audit(db,'auth.logout',{userId:row?.user_id,ip});
+    },
+    async verifyCurrentPassword(userId, password) {
+      if (typeof password !== 'string' || password.length > 128) throw new AuthError('Mot de passe actuel incorrect.', 401);
+      const row=db.prepare('SELECT password_hash FROM users WHERE id=?').get(userId);
+      if (!row || !await verifyPassword(password,row.password_hash)) throw new AuthError('Mot de passe actuel incorrect.',401);
+      return row.password_hash;
+    },
+    async changePassword(userId,password,ip,expectedHash) {
+      if(typeof password !== 'string' || password.length < 10 || password.length > 128) throw new AuthError('Le mot de passe doit contenir entre 10 et 128 caractères.');
+      const hashed=await hashPassword(password);
+      db.exec('BEGIN IMMEDIATE');
+      try {
+        const result=db.prepare('UPDATE users SET password_hash=? WHERE id=? AND password_hash=?').run(hashed,userId,expectedHash);
+        if (!result.changes) throw new AuthError('La session a changé, reconnecte-toi.',401);
+        db.prepare('DELETE FROM sessions WHERE user_id=?').run(userId);
+        audit(db,'auth.password_changed',{userId,ip});
+        db.exec('COMMIT');
+      } catch(e){db.exec('ROLLBACK');throw e;}
     },
     updateLevel(userId, level) {
       if (![1,2,3,4].includes(level)) throw new AuthError('Niveau académique invalide.');

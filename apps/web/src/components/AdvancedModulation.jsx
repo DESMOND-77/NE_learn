@@ -1,0 +1,18 @@
+import React,{useState} from 'react';
+import {Notice} from './ui.jsx';
+function Graph({points,label}) {
+  const path=points.map(([x,y],i)=>`${i?'L':'M'} ${(x*600).toFixed(2)} ${(80-y*60).toFixed(2)}`).join(' ');
+  return <svg viewBox="0 0 600 160" width="100%" role="img" aria-label={label} style={{background:'var(--bg)',borderRadius:8}}><line x1="0" x2="600" y1="80" y2="80" stroke="var(--border)"/><path d={path} fill="none" stroke="var(--teal)" strokeWidth="1.5"/></svg>;
+}
+export function AdvancedModulation(){
+ const [kind,setKind]=useState('AM'),[index,setIndex]=useState(0.7),[qam,setQam]=useState(16),[n,setN]=useState(4),[selected,setSelected]=useState(0);
+ const points=Array.from({length:801},(_,i)=>{const t=i/800,carrier=2*Math.PI*12*t,mod=2*Math.PI*t;return [t,kind==='AM'?(1+index*Math.cos(mod))*Math.cos(carrier)/2:Math.cos(carrier+index*4*Math.sin(mod))];});
+ const m=Math.sqrt(qam),coords=Array.from({length:qam},(_,i)=>({x:(i%m)*2-m+1,y:Math.floor(i/m)*2-m+1}));
+ const ofdm=Array.from({length:801},(_,i)=>{const t=i/800;return [t,Array.from({length:n},(_,k)=>Math.cos(2*Math.PI*(k+1)*t)).reduce((a,b)=>a+b,0)/n];});
+ return <div>
+  <h3>Modulation analogique AM / FM</h3><div className="form-row"><label>Type analogique<select value={kind} onChange={e=>setKind(e.target.value)}><option>AM</option><option>FM</option></select></label><label>Indice {index.toFixed(1)}<input type="range" min="0" max="1" step="0.1" value={index} onChange={e=>setIndex(Number(e.target.value))}/></label></div><Graph points={points} label={`Signal ${kind} idéalisé`}/><p>{kind==='AM'?'AM : s(t) = [1 + μ cos(2πfₘt)] cos(2πf꜀t), avec μ entre 0 et 1.':'FM : s(t) = cos(2πf꜀t + β sin(2πfₘt)), avec β = 4 × indice affiché.'} Les fréquences sont normalisées pour la visualisation : f꜀ = 12 Hz et fₘ = 1 Hz, sur 1 seconde.</p>
+  <h3>Constellation QAM idéale</h3><div className="form-row"><label>Ordre de modulation<select value={qam} onChange={e=>{setQam(Number(e.target.value));setSelected(0);}}><option value={4}>4-QAM</option><option value={16}>16-QAM</option></select></label><label>Symbole sélectionné<select value={selected} onChange={e=>setSelected(Number(e.target.value))}>{coords.map((_,i)=><option key={i} value={i}>{i+1}</option>)}</select></label></div><svg role="img" aria-label={`Constellation ${qam}-QAM`} viewBox="0 0 200 200" width="240" style={{maxWidth:'100%',background:'var(--bg)',borderRadius:8}}><line x1="10" y1="100" x2="190" y2="100" stroke="var(--border)"/><line x1="100" y1="10" x2="100" y2="190" stroke="var(--border)"/>{coords.map((pt,i)=><circle key={i} cx={100+pt.x*23} cy={100-pt.y*23} r={i===selected?6:4} fill={i===selected?'#f59e0b':'#2dd4bf'}/>)}<text x="180" y="95" fill="currentColor" fontSize="12">I</text><text x="105" y="18" fill="currentColor" fontSize="12">Q</text></svg><p>Point choisi : I = {coords[selected].x}, Q = {coords[selected].y}. {qam} états portent idéalement log₂({qam}) = {Math.log2(qam)} bits par symbole. Les coordonnées sont arbitraires, sans mapping de bits imposé.</p>
+  <h3>Somme de sous-porteuses orthogonales</h3><label>Nombre de sous-porteuses : {n}<input type="range" min="2" max="8" value={n} onChange={e=>setN(Number(e.target.value))}/></label><Graph points={ofdm} label="Somme de sous-porteuses orthogonales"/><p>Sur T = 1 s, les fréquences sont 1, 2, …, {n} Hz ; l’espacement Δf = 1/T = 1 Hz. La courbe est la somme normalisée de cosinus, tous de phase zéro : elle illustre l’orthogonalité sur cette fenêtre.</p>
+  <Notice>Modèles pédagogiques idéalisés, sans filtrage, bruit calibré, synchronisation, codage, préfixe cyclique ni canal. La somme ne représente pas un émetteur OFDM complet ni un débit réel.</Notice>
+ </div>;
+}

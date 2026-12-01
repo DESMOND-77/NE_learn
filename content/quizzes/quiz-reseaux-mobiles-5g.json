@@ -1,0 +1,101 @@
+{
+  "id": "quiz-reseaux-mobiles-5g",
+  "title": "Quiz — Réseaux mobiles",
+  "courseId": "reseaux-mobiles-5g",
+  "level": 4,
+  "duration": "10–15 min",
+  "passingPercent": 70,
+  "questions": [
+    {
+      "id": "quiz-reseaux-mobiles-5g-q1",
+      "type": "single",
+      "prompt": "Quelle fonction 5G transporte le plan utilisateur ?",
+      "answer": 2,
+      "explanation": "La UPF traite le plan utilisateur.",
+      "reasoning": "Distinguer accès/mobilité, sessions et données.",
+      "pitfalls": "La SMF gère les sessions plutôt que transporter les paquets.",
+      "courseRef": "reseaux-mobiles-5g",
+      "topic": "Réseaux mobiles",
+      "options": [
+        "AMF",
+        "SMF",
+        "UPF"
+      ]
+    },
+    {
+      "id": "quiz-reseaux-mobiles-5g-q2",
+      "type": "single",
+      "prompt": "Quelle fonction gère notamment accès et mobilité ?",
+      "answer": 0,
+      "explanation": "L’AMF est une fonction de contrôle liée à l’accès et à la mobilité.",
+      "reasoning": "Identifier les rôles des fonctions.",
+      "pitfalls": "Ne pas attribuer systématiquement cette fonction à la UPF.",
+      "courseRef": "reseaux-mobiles-5g",
+      "topic": "Réseaux mobiles",
+      "options": [
+        "AMF",
+        "UPF",
+        "DNS"
+      ]
+    },
+    {
+      "id": "quiz-reseaux-mobiles-5g-q3",
+      "type": "single",
+      "prompt": "Quelle association correspond à la 4G ?",
+      "answer": 0,
+      "explanation": "LTE et EPC sont associés à la 4G.",
+      "reasoning": "Séparer accès et cœur par génération.",
+      "pitfalls": "Les architectures NSA/SA peuvent combiner différents éléments.",
+      "courseRef": "reseaux-mobiles-5g",
+      "topic": "Réseaux mobiles",
+      "options": [
+        "LTE et EPC",
+        "NR et 5GC",
+        "Ethernet et ARP seulement"
+      ]
+    },
+    {
+      "id": "quiz-reseaux-mobiles-5g-q4",
+      "type": "boolean",
+      "prompt": "Le logo 5G suffit à déterminer si le déploiement est SA ou NSA.",
+      "answer": false,
+      "explanation": "Le mode dépend de l’architecture et du cœur déployé.",
+      "reasoning": "Le nom commercial ne décrit pas toutes les interfaces réseau.",
+      "pitfalls": "Ne pas supposer SA à partir du seul affichage.",
+      "courseRef": "reseaux-mobiles-5g",
+      "topic": "Réseaux mobiles"
+    },
+    {
+      "id": "quiz-reseaux-mobiles-5g-q5",
+      "type": "boolean",
+      "prompt": "Un découpage réseau garantit automatiquement la latence et une isolation parfaite.",
+      "answer": false,
+      "explanation": "Ces propriétés dépendent du déploiement, des ressources et des contrôles.",
+      "reasoning": "Analyser les garanties de bout en bout.",
+      "pitfalls": "Une structure logique ne suffit pas à elle seule.",
+      "courseRef": "reseaux-mobiles-5g",
+      "topic": "Réseaux mobiles"
+    },
+    {
+      "id": "quiz-reseaux-mobiles-5g-q6",
+      "type": "multiple",
+      "prompt": "Quels éléments influencent le débit utile mobile ?",
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "Ressources, canal et surcharge influencent le débit utile.",
+      "reasoning": "Examiner toute la chaîne, pas seulement le pic théorique.",
+      "pitfalls": "Ne pas confondre capacité théorique et débit garanti.",
+      "courseRef": "reseaux-mobiles-5g",
+      "topic": "Réseaux mobiles",
+      "options": [
+        "Ressources radio",
+        "Conditions de propagation",
+        "Surcharge et transport",
+        "La couleur du téléphone"
+      ]
+    }
+  ]
+}

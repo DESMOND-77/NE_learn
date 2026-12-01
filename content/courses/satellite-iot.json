@@ -1,0 +1,115 @@
+{
+  "id": "satellite-iot",
+  "title": "Satellite, antennes et réseaux IoT",
+  "subtitle": "Comparer propagation, contraintes de lien et compromis des objets connectés.",
+  "level": 4,
+  "discipline": "télécommunications",
+  "duration": "105 min",
+  "prerequisites": [
+    "Signaux et bilans radio",
+    "Notions de réseaux IP"
+  ],
+  "objectives": [
+    "Relier fréquence, propagation et gains",
+    "Comparer orbites et latences sans chiffres universels",
+    "Choisir une technologie IoT selon ses contraintes",
+    "Identifier les risques de sécurité"
+  ],
+  "skills": [
+    "Architecture satellite",
+    "Budget radio",
+    "Conception IoT"
+  ],
+  "quizId": "quiz-satellite-iot",
+  "lessons": [
+    {
+      "id": "antennes",
+      "title": "Antennes et propagation",
+      "duration": "35 min",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Une antenne concentre ou répartit l’énergie selon son diagramme de rayonnement ; le gain en dBi se rapporte à une antenne isotrope idéale. La polarisation, l’orientation, les pertes de câbles et les obstacles influencent le niveau reçu."
+        },
+        {
+          "type": "paragraph",
+          "text": "La perte en espace libre augmente avec la distance et la fréquence. Le modèle de Friis est limité au champ lointain et à un trajet direct dégagé ; les trajets multiples, le relief, la pluie et les marges de disponibilité demandent une étude supplémentaire."
+        },
+        {
+          "type": "interactive",
+          "component": "link-budgets",
+          "props": {},
+          "caption": "Manipulation pédagogique : comparer les hypothèses et interpréter les résultats."
+        }
+      ]
+    },
+    {
+      "id": "satellite",
+      "title": "Liaisons satellite",
+      "duration": "35 min",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Une liaison satellite comprend un segment sol, une liaison montante, un satellite et une liaison descendante. Chaque trajet a ses pertes, ses gains, ses contraintes spectrales et ses sources de bruit. Une architecture peut utiliser des passerelles et des faisceaux différents."
+        },
+        {
+          "type": "paragraph",
+          "text": "Les satellites géostationnaires restent approximativement fixes dans le ciel vu du sol, mais leur grande distance impose une latence de propagation importante. Les constellations en orbite basse ont des distances plus faibles mais imposent notamment suivi, passages entre satellites et gestion de mobilité."
+        },
+        {
+          "type": "note",
+          "variant": "warning",
+          "title": "Pas de chiffre universel",
+          "text": "La latence de bout en bout et la disponibilité dépendent de l’orbite, de la géométrie, des passerelles et du réseau terrestre. Un budget de liaison ne suffit pas à les garantir."
+        }
+      ]
+    },
+    {
+      "id": "iot",
+      "title": "Concevoir un système IoT",
+      "duration": "35 min",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Un objet mesure ou agit, communique avec une passerelle ou un réseau, puis avec une application. Le choix dépend de l’autonomie, de la portée, du débit, de la couverture, de la fréquence des messages et des règles locales de spectre."
+        },
+        {
+          "type": "paragraph",
+          "text": "LoRaWAN, Wi-Fi, technologies cellulaires et réseaux maillés ne sont pas interchangeables : comparer les capacités et contraintes de chaque déploiement. Prévoir identité unique, authentification, mises à jour signées, protection des clés, journalisation et fin de vie du matériel."
+        },
+        {
+          "type": "note",
+          "variant": "warning",
+          "title": "Sécurité",
+          "text": "Ne jamais installer de clés de production dans les exemples. Limiter les droits et tester les mises à jour et la révocation."
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "ITU-R — radiocommunications",
+      "url": "https://www.itu.int/ITU-R/",
+      "type": "documentation"
+    },
+    {
+      "title": "LoRa Alliance — documentation",
+      "url": "https://lora-alliance.org/",
+      "type": "documentation"
+    },
+    {
+      "title": "NIST IR 8259 — IoT device cybersecurity capability core baseline",
+      "url": "https://csrc.nist.gov/pubs/ir/8259/a/final",
+      "type": "documentation"
+    }
+  ],
+  "revisionSheet": {
+    "keyPoints": [
+      "Le gain d’antenne n’est pas une puissance.",
+      "La géométrie et les segments du trajet influencent latence et bilan.",
+      "Les exigences d’un objet commandent ses choix de communication et de sécurité."
+    ],
+    "formulas": [],
+    "commands": []
+  }
+}

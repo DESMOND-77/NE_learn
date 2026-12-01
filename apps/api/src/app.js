@@ -7,6 +7,8 @@ import { analyzeSubnet, subnetSteps, allocateVLSM, convertBase, shannonCapacity,
 import { createAuthService, SESSION_COOKIE, sessionMaxAge } from './infrastructure/auth.js';
 import { audit } from './infrastructure/database.js';
 import { courseSummary } from './infrastructure/content.js';
+import { createAccountService } from './domain/account.js';
+import { createGroupsService } from './domain/groups.js';
 import { createLearningService } from './domain/learning.js';
 import { answerQuestion } from './domain/assistant.js';
 import { HttpError, securityContext, requireAuth, sameOrigin, rateLimit, errorHandler } from './middleware/security.js';
@@ -20,13 +22,15 @@ export function createApp({db,catalog,webRoot,trustProxy=false}) {
   if(trustProxy)app.set('trust proxy',1);
   app.use(helmet({contentSecurityPolicy:webRoot?{directives:{defaultSrc:["'self'"],scriptSrc:["'self'"],styleSrc:["'self'","'unsafe-inline'"],imgSrc:["'self'",'data:','blob:'],fontSrc:["'self'"],connectSrc:["'self'"],objectSrc:["'none'"],frameAncestors:(process.env.FRAME_ANCESTORS||"'self'").split(',').map(s=>s.trim()),upgradeInsecureRequests:null}}:false,crossOriginEmbedderPolicy:false,frameguard:false}));
   app.use(express.json({limit:'64kb'}));
-  const auth=createAuthService(db),learning=createLearningService(db,catalog);
+  const auth=createAuthService(db),learning=createLearningService(db,catalog),account=createAccountService(db,auth),groups=createGroupsService(db,catalog);
   app.use('/api',securityContext(auth));
   app.use('/api',sameOrigin);
   app.use('/api',rateLimit({windowMs:60000,max:240}));
   const authLimit=rateLimit({windowMs:15*60000,max:30});
   const assistantLimit=rateLimit({windowMs:60000,max:30});
+  const inviteLimit=rateLimit({windowMs:15*60000,max:30});
   const api=express.Router();
+  api.use((req,res,next)=>{res.setHeader('Cache-Control','no-store');next();});
   api.get('/health',(req,res)=>res.json({status:'ok',version:'0.1.0',courses:catalog.courses.length,lessons:catalog.courses.reduce((s,c)=>s+c.lessons.length,0),questions:catalog.quizzes.reduce((s,q)=>s+q.questions.length,0),labs:catalog.labs.length}));
   api.get('/catalog',(req,res)=>res.json({curriculum:catalog.curriculum,courses:catalog.courses.map(courseSummary),labs:catalog.labs.map(({id,title,level,difficulty,theme,duration,tools,summary,objectives})=>({id,title,level,difficulty,theme,duration,tools,summary,objectives})),quizzes:catalog.quizzes.map(({questions,...q})=>({...q,questionCount:questions.length})),projects:catalog.projects,stats:{courses:catalog.courses.length,lessons:catalog.courses.reduce((s,c)=>s+c.lessons.length,0),questions:catalog.quizzes.reduce((s,q)=>s+q.questions.length,0),labs:catalog.labs.length}}));
   api.get('/courses/:id',(req,res)=>{const c=catalog.courses.find(c=>c.id===req.params.id);if(!c)throw new HttpError(404,'Cours introuvable.');res.json(c);});
@@ -46,6 +50,28 @@ export function createApp({db,catalog,webRoot,trustProxy=false}) {
   api.post('/auth/logout',(req,res)=>{auth.logout(req.sessionToken,req.ip);res.setHeader('Set-Cookie',serialize(SESSION_COOKIE,'',{...cookieOptions(req),maxAge:0}));res.json({ok:true});});
   api.get('/auth/me',(req,res)=>res.json({user:req.user}));
   api.patch('/auth/me',requireAuth,(req,res)=>res.json({user:auth.updateLevel(req.user.id,req.body?.academicLevel)}));
+  api.patch('/account/profile',requireAuth,(req,res)=>res.json(account.profile(req.user,req.body?.name,req.ip)));
+  api.post('/account/password',requireAuth,authLimit,asyncRoute(async(req,res)=>{
+    const result=await account.password(req.user,req.body?.currentPassword,req.body?.newPassword,req.ip);
+    res.setHeader('Set-Cookie',serialize(SESSION_COOKIE,'',{...cookieOptions(req),maxAge:0}));res.json(result);
+  }));
+  api.get('/account/export',requireAuth,(req,res)=>{res.setHeader('Cache-Control','no-store');res.json(account.export(req.user));});
+  api.delete('/account',requireAuth,authLimit,asyncRoute(async(req,res)=>{
+    const result=await account.delete(req.user,req.body?.password,req.body?.confirmation,req.ip);
+    res.setHeader('Set-Cookie',serialize(SESSION_COOKIE,'',{...cookieOptions(req),maxAge:0}));res.json(result);
+  }));
+  api.get('/admin/users',requireAuth,(req,res)=>res.json(account.users(req.user,req.query.q??'',Number(req.query.offset??0))));
+  api.patch('/admin/users/:id/role',requireAuth,(req,res)=>res.json(account.setRole(req.user,req.params.id,req.body?.role,req.ip)));
+  api.get('/groups',requireAuth,(req,res)=>res.json(groups.list(req.user)));
+  api.post('/groups',requireAuth,(req,res)=>res.status(201).json(groups.create(req.user,req.body?.name,req.ip)));
+  api.post('/groups/join',requireAuth,inviteLimit,(req,res)=>res.json(groups.join(req.user,req.body?.code,req.ip)));
+  api.get('/groups/:id',requireAuth,(req,res)=>res.json(groups.detail(req.user,req.params.id)));
+  api.post('/groups/:id/invitation',requireAuth,(req,res)=>res.json(groups.rotate(req.user,req.params.id,req.ip)));
+  api.post('/groups/:id/assignments',requireAuth,(req,res)=>res.status(201).json(groups.assign(req.user,req.params.id,req.body?.type,req.body?.resourceId,req.ip)));
+  api.delete('/groups/:id/assignments/:assignmentId',requireAuth,(req,res)=>res.json(groups.unassign(req.user,req.params.id,req.params.assignmentId,req.ip)));
+  api.delete('/groups/:id/members/:memberId',requireAuth,(req,res)=>res.json(groups.removeMember(req.user,req.params.id,req.params.memberId,req.ip)));
+  api.delete('/groups/:id/membership',requireAuth,(req,res)=>res.json(groups.leave(req.user,req.params.id,req.ip)));
+  api.delete('/groups/:id',requireAuth,(req,res)=>res.json(groups.delete(req.user,req.params.id,req.ip)));
   api.get('/dashboard',requireAuth,(req,res)=>res.json(learning.dashboard(req.user.id)));
   api.put('/progress/lessons/:courseId/:lessonId',requireAuth,(req,res)=>res.json(learning.completeLesson(req.user.id,req.params.courseId,req.params.lessonId,req.body?.complete!==false)));
   api.get('/quizzes/:id',(req,res)=>res.json(learning.publicQuiz(req.params.id)));

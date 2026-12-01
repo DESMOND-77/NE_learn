@@ -1,0 +1,212 @@
+{
+  "id": "lab-ebgp",
+  "title": "TP avancé — Échanger des routes eBGP",
+  "level": 4,
+  "difficulty": "Avancé",
+  "theme": "BGP",
+  "duration": "90–120 min",
+  "tools": [
+    "GNS3 ou EVE-NG",
+    "Cisco IOS"
+  ],
+  "summary": "Construire deux AS isolés et vérifier session, annonces et chemin retour.",
+  "objectives": [
+    "Configurer un échange eBGP élémentaire",
+    "Vérifier les routes et diagnostiquer une erreur de voisin",
+    "Restaurer le service et documenter les preuves"
+  ],
+  "prerequisites": [
+    "Cours BGP et transport MPLS",
+    "Adressage IPv4 et routage",
+    "Images Cisco IOS autorisées et compétences GNS3 ou EVE-NG"
+  ],
+  "equipment": [
+    "Deux routeurs Cisco IOS compatibles",
+    "GNS3 ou EVE-NG configuré par l’étudiant",
+    "Laboratoire isolé sans connexion à Internet"
+  ],
+  "scenario": "Deux AS privés doivent échanger uniquement leurs préfixes de documentation dans une maquette isolée.",
+  "topology": {
+    "nodes": [
+      {
+        "id": "r1",
+        "label": "R1",
+        "type": "router",
+        "x": 120,
+        "y": 150,
+        "detail": "AS 65001"
+      },
+      {
+        "id": "r2",
+        "label": "R2",
+        "type": "router",
+        "x": 510,
+        "y": 150,
+        "detail": "AS 65002"
+      }
+    ],
+    "links": [
+      {
+        "from": "r1",
+        "to": "r2",
+        "label": "10.0.0.0/30"
+      }
+    ]
+  },
+  "addressing": [
+    {
+      "device": "R1",
+      "interface": "Gi0/0",
+      "ip": "10.0.0.1",
+      "mask": "255.255.255.252",
+      "gateway": "—"
+    },
+    {
+      "device": "R2",
+      "interface": "Gi0/0",
+      "ip": "10.0.0.2",
+      "mask": "255.255.255.252",
+      "gateway": "—"
+    },
+    {
+      "device": "R1",
+      "interface": "Loopback0",
+      "ip": "192.0.2.1",
+      "mask": "255.255.255.0",
+      "gateway": "—"
+    },
+    {
+      "device": "R2",
+      "interface": "Loopback0",
+      "ip": "198.51.100.1",
+      "mask": "255.255.255.0",
+      "gateway": "—"
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "title": "Construire et adresser",
+      "instructions": [
+        "Créer deux routeurs Cisco IOS dans une maquette isolée, sans pont vers un réseau réel.",
+        "Adapter les noms d’interfaces et appliquer les configurations de référence téléchargées.",
+        "Tester le lien direct avant BGP."
+      ],
+      "verification": "Les interfaces sont actives et les deux adresses 10.0.0.1 et 10.0.0.2 se joignent.",
+      "commands": [
+        {
+          "title": "R1 : adresses et BGP",
+          "language": "cisco",
+          "code": "! Cisco IOS : adapter les interfaces et utiliser uniquement un labo isolé\ninterface GigabitEthernet0/0\n ip address 10.0.0.1 255.255.255.252\n no shutdown\ninterface Loopback0\n ip address 192.0.2.1 255.255.255.0\nrouter bgp 65001\n bgp log-neighbor-changes\n neighbor 10.0.0.2 remote-as 65002\n network 192.0.2.0 mask 255.255.255.0\n"
+        },
+        {
+          "title": "R2 : adresses et BGP",
+          "language": "cisco",
+          "code": "! Cisco IOS : adapter les interfaces et utiliser uniquement un labo isolé\ninterface GigabitEthernet0/0\n ip address 10.0.0.2 255.255.255.252\n no shutdown\ninterface Loopback0\n ip address 198.51.100.1 255.255.255.0\nrouter bgp 65002\n bgp log-neighbor-changes\n neighbor 10.0.0.1 remote-as 65001\n network 198.51.100.0 mask 255.255.255.0\n"
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "title": "Vérifier les annonces",
+      "instructions": [
+        "Sur chaque routeur, relever show ip bgp summary, show ip bgp et show ip route bgp.",
+        "Vérifier l’AS voisin et les préfixes distants, puis tester les loopbacks avec une source explicite."
+      ],
+      "verification": "Session établie, routes distantes BGP présentes ; ping entre loopbacks réussi.",
+      "commands": [
+        {
+          "title": "Vérifications sur R1",
+          "language": "cisco",
+          "code": "show ip bgp summary\nshow ip bgp\nshow ip route bgp\nping 198.51.100.1 source 192.0.2.1"
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "title": "Provoquer et corriger la panne",
+      "instructions": [
+        "Sur R1, relever la configuration, puis supprimer temporairement le voisin BGP indiqué.",
+        "Observer la perte de session et la disparition de la route distante.",
+        "Rétablir neighbor 10.0.0.2 remote-as 65002 et attendre la convergence."
+      ],
+      "verification": "L’état et les routes changent après suppression ; ils reviennent après restauration.",
+      "commands": [
+        {
+          "title": "R1 — panne puis restauration",
+          "language": "cisco",
+          "code": "configure terminal\nrouter bgp 65001\n no neighbor 10.0.0.2 remote-as 65002\nend\nshow ip bgp summary\nconfigure terminal\nrouter bgp 65001\n neighbor 10.0.0.2 remote-as 65002\nend"
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "title": "Documenter les preuves",
+      "instructions": [
+        "Comparer la table BGP et la table de routage ; expliquer pourquoi la session ne suffit pas à prouver l’installation.",
+        "Vérifier la connectivité retour et documenter le délai observé.",
+        "Arrêter la maquette et conserver les journaux sans données sensibles."
+      ],
+      "verification": "Compte rendu avec configuration, états, routes, tests aller-retour et limites."
+    }
+  ],
+  "expectedResults": [
+    "Session eBGP établie entre AS 65001 et 65002.",
+    "Les deux préfixes sont échangés et les loopbacks joignables.",
+    "Panne simulée puis restaurée et documentée."
+  ],
+  "commonErrors": [
+    {
+      "symptom": "Session inactive",
+      "cause": "Lien, adresse ou AS voisin incorrect.",
+      "fix": "Comparer interface, ping et remote-as des deux côtés."
+    },
+    {
+      "symptom": "Session établie sans route",
+      "cause": "Réseau absent de la table locale ou politique filtrante.",
+      "fix": "Vérifier la route exacte, network et les politiques propres à la version."
+    }
+  ],
+  "validation": {
+    "checklist": [
+      "Topologie isolée et interfaces vérifiées",
+      "Session établie",
+      "Préfixes et next-hop observés",
+      "Ping bidirectionnel vérifié",
+      "Panne et reprise documentées"
+    ],
+    "question": {
+      "prompt": "Que faut-il vérifier après avoir constaté une session BGP établie ?",
+      "options": [
+        "Les annonces, politiques et routes installées",
+        "Uniquement la couleur du câble",
+        "Uniquement le nom de l’équipement"
+      ],
+      "answer": 0
+    }
+  },
+  "correction": "Une session établie prouve le fonctionnement de la relation BGP, non la disponibilité de tous les préfixes. Les réseaux network doivent être présents exactement dans la table locale. Vérifier les attributs, la politique de la plateforme, le next-hop, la route installée et le chemin retour.",
+  "files": [
+    {
+      "name": "r1-ebgp.cfg.txt",
+      "type": "txt",
+      "content": "! Cisco IOS : adapter les interfaces et utiliser uniquement un labo isolé\ninterface GigabitEthernet0/0\n ip address 10.0.0.1 255.255.255.252\n no shutdown\ninterface Loopback0\n ip address 192.0.2.1 255.255.255.0\nrouter bgp 65001\n bgp log-neighbor-changes\n neighbor 10.0.0.2 remote-as 65002\n network 192.0.2.0 mask 255.255.255.0\n"
+    },
+    {
+      "name": "r2-ebgp.cfg.txt",
+      "type": "txt",
+      "content": "! Cisco IOS : adapter les interfaces et utiliser uniquement un labo isolé\ninterface GigabitEthernet0/0\n ip address 10.0.0.2 255.255.255.252\n no shutdown\ninterface Loopback0\n ip address 198.51.100.1 255.255.255.0\nrouter bgp 65002\n bgp log-neighbor-changes\n neighbor 10.0.0.1 remote-as 65001\n network 198.51.100.0 mask 255.255.255.0\n"
+    }
+  ],
+  "references": [
+    {
+      "title": "RFC 4271 — BGP-4",
+      "url": "https://www.rfc-editor.org/rfc/rfc4271"
+    },
+    {
+      "title": "GNS3 — documentation",
+      "url": "https://docs.gns3.com/"
+    }
+  ],
+  "integrationNote": "Exécution dans GNS3 ou EVE-NG avec des images Cisco IOS autorisées et compatibles, non fournies. Les exemples sont à adapter à la version et aux interfaces ; la plateforme ne lance pas le simulateur et ne contrôle pas la topologie. Ne jamais relier la maquette à un réseau de production."
+}

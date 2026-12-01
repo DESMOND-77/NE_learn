@@ -15,8 +15,10 @@ export function AppProvider({children}){
   const login=async(body)=>{const r=await post('/auth/login',body);setUser(r.user);notify(`Bon retour, ${r.user.name} !`);return r.user;};
   const register=async(body)=>{const r=await post('/auth/register',body);setUser(r.user);notify('Ton espace étudiant est créé. Bienvenue !');return r.user;};
   const logout=async()=>{await post('/auth/logout',{});setUser(null);setDashboard(null);notify('Tu es déconnecté.');};
+  const updateName=async(name)=>{const r=await patch('/account/profile',{name});setUser(r.user);notify('Profil mis à jour.');};
+  const clearSession=()=>{setUser(null);setDashboard(null);};
   const updateLevel=async(level)=>{const r=await patch('/auth/me',{academicLevel:level});setUser(r.user);notify('Niveau académique mis à jour.');};
-  return <AppContext.Provider value={{user,catalog,error,loading,authReady,theme,setTheme,dashboard,refreshDashboard,login,register,logout,updateLevel,notify,toast,reload}}>{children}</AppContext.Provider>;
+  return <AppContext.Provider value={{user,catalog,error,loading,authReady,theme,setTheme,dashboard,refreshDashboard,login,register,logout,updateLevel,updateName,clearSession,notify,toast,reload}}>{children}</AppContext.Provider>;
 }
 export const useApp=()=>useContext(AppContext);
 export function useResource(path){

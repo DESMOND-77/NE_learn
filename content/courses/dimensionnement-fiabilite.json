@@ -1,0 +1,120 @@
+{
+  "id": "dimensionnement-fiabilite",
+  "title": "Dimensionnement, disponibilité et cloud",
+  "subtitle": "Formuler les besoins, estimer la capacité et concevoir les scénarios de défaillance.",
+  "level": 4,
+  "discipline": "ingénierie",
+  "duration": "105 min",
+  "prerequisites": [
+    "Débit, latence et bases de routage"
+  ],
+  "objectives": [
+    "Calculer utilisation et réserve de capacité",
+    "Estimer une disponibilité stationnaire sous hypothèses",
+    "Distinguer redondance et dépendances communes",
+    "Concevoir des vérifications de reprise"
+  ],
+  "skills": [
+    "Capacité",
+    "Disponibilité",
+    "Conception résiliente"
+  ],
+  "quizId": "quiz-dimensionnement-fiabilite",
+  "lessons": [
+    {
+      "id": "capacite",
+      "title": "Dimensionner avec une marge",
+      "duration": "35 min",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Une estimation de capacité commence par les mesures de trafic, les heures de pointe, le taux de croissance, la surcharge et la marge opérationnelle. Une moyenne quotidienne seule ne décrit ni pics ni congestion."
+        },
+        {
+          "type": "formula",
+          "text": "Utilisation = trafic moyen / capacité × 100 ; capacité minimale = trafic / (1 − réserve)",
+          "variables": [
+            "Trafic et capacité dans la même unité ; réserve exprimée en fraction entre 0 et 1"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Pour 70 Mbit/s de trafic moyen et 20 % de réserve, la capacité minimale du modèle est 87,5 Mbit/s. Un lien de 100 Mbit/s laisse 80 Mbit/s exploitables à cette cible ; les pointes peuvent toutefois saturer le lien."
+        },
+        {
+          "type": "interactive",
+          "component": "engineering-calculators",
+          "props": {},
+          "caption": "Manipulation pédagogique : comparer les hypothèses et interpréter les résultats."
+        }
+      ]
+    },
+    {
+      "id": "disponibilite",
+      "title": "Disponibilité et reprise",
+      "duration": "35 min",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Dans un modèle stationnaire simple de composant réparable, A = temps moyen de fonctionnement / (temps moyen de fonctionnement + temps moyen de réparation). Le temps moyen de fonctionnement est ici le temps actif entre réparations ; les deux temps doivent utiliser la même unité."
+        },
+        {
+          "type": "formula",
+          "text": "A = U / (U + R) ; indisponibilité attendue = (1 − A) × horizon",
+          "variables": [
+            "U : temps moyen de fonctionnement ; R : temps moyen de réparation ; horizon : durée en heures"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Avec U = 999 h et R = 1 h, A = 99,9 %. Sur un horizon de 8 760 h, l’indisponibilité moyenne théorique est 8,76 h. Cette espérance n’est ni une garantie contractuelle ni une prédiction de la prochaine panne."
+        },
+        {
+          "type": "interactive",
+          "component": "engineering-calculators",
+          "props": {},
+          "caption": "Manipulation pédagogique : comparer les hypothèses et interpréter les résultats."
+        }
+      ]
+    },
+    {
+      "id": "redondance",
+      "title": "Redondance et dépendances communes",
+      "duration": "35 min",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Deux chemins ou instances ne sont réellement redondants que si leurs dépendances critiques sont également analysées : énergie, alimentation, câbles, contrôle, DNS, identité et fournisseur. Une panne commune invalide l’hypothèse d’indépendance."
+        },
+        {
+          "type": "paragraph",
+          "text": "Pour une conception cloud ou multicloud, documenter les frontières de responsabilité, les accès, les chemins, les coûts de transfert et les scénarios de reprise. Tester la restauration des données et mesurer les objectifs de temps et de perte de données."
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Google SRE — availability",
+      "url": "https://sre.google/sre-book/availability-table/",
+      "type": "documentation"
+    },
+    {
+      "title": "NIST SP 800-34 Rev. 1 — contingency planning",
+      "url": "https://csrc.nist.gov/pubs/sp/800/34/r1/final",
+      "type": "documentation"
+    }
+  ],
+  "revisionSheet": {
+    "keyPoints": [
+      "Une moyenne ne dimensionne pas les pointes.",
+      "La disponibilité calculée est une estimation fondée sur des hypothèses.",
+      "La redondance exige une analyse des causes communes."
+    ],
+    "formulas": [
+      "Utilisation = trafic / capacité × 100",
+      "A = U / (U + R)"
+    ],
+    "commands": []
+  }
+}

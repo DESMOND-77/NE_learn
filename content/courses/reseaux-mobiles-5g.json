@@ -1,0 +1,104 @@
+{
+  "id": "reseaux-mobiles-5g",
+  "title": "Architecture des réseaux mobiles 4G et 5G",
+  "subtitle": "Comprendre les plans, les fonctions et les limites d’une architecture mobile moderne.",
+  "level": 4,
+  "discipline": "télécommunications",
+  "duration": "105 min",
+  "prerequisites": [
+    "Modèle OSI et réseaux IP",
+    "Signaux et télécommunications"
+  ],
+  "objectives": [
+    "Distinguer accès radio et cœur de réseau",
+    "Comparer LTE/EPC et 5G NR/5GC",
+    "Expliquer contrôle, données et découpage réseau",
+    "Identifier les compromis de conception et de sécurité"
+  ],
+  "skills": [
+    "Architecture mobile",
+    "Plans utilisateur et contrôle",
+    "Analyse de services"
+  ],
+  "quizId": "quiz-reseaux-mobiles-5g",
+  "lessons": [
+    {
+      "id": "evolution",
+      "title": "Accès radio et cœur",
+      "duration": "35 min",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Un réseau mobile relie un terminal (UE) à un accès radio et à un cœur de réseau. L’accès gère la liaison radio ; le cœur assure notamment mobilité, authentification, sessions et connexion aux réseaux de données. Une architecture doit aussi inclure transport, synchronisation et supervision."
+        },
+        {
+          "type": "paragraph",
+          "text": "En 4G, LTE utilise l’eNodeB et le cœur EPC. En 5G, New Radio (NR) utilise le gNodeB et le cœur 5GC. Les déploiements non autonomes (NSA) et autonomes (SA) diffèrent notamment par leur architecture de contrôle et le cœur utilisé : ne pas déduire le mode exact du seul logo 5G."
+        }
+      ]
+    },
+    {
+      "id": "coeur",
+      "title": "Fonctions du cœur 5G",
+      "duration": "35 min",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Dans l'architecture 5G, l'AMF gère notamment accès et mobilité, la SMF gère les sessions et la UPF transporte les paquets du plan utilisateur. La 5G emploie des interfaces entre fonctions ; certaines sont exposées selon une architecture orientée services (SBA)."
+        },
+        {
+          "type": "paragraph",
+          "text": "Une session PDU associe le terminal à un réseau de données selon la configuration. Un découpage réseau (network slicing) correspond à une structure logique conçue pour des exigences particulières ; isolation et garanties dépendent de l’implémentation et du dimensionnement."
+        },
+        {
+          "type": "note",
+          "variant": "warning",
+          "title": "Modèle pédagogique",
+          "text": "Les fonctions et procédures présentées sont simplifiées. Le nombre de déploiements, les interfaces et les garanties diffèrent selon versions 3GPP et opérateurs."
+        }
+      ]
+    },
+    {
+      "id": "conception",
+      "title": "Dimensionnement et sécurité",
+      "duration": "35 min",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Une étude commence par les besoins : couverture, débit utile, latence, nombre de terminaux, disponibilité, mobilité, sécurité et budget. Il faut ensuite considérer spectre, propagation, interférences, capacité radio, transport et cœur, puis mesurer sur le terrain."
+        },
+        {
+          "type": "paragraph",
+          "text": "La modulation, le codage et les ressources radio varient avec les conditions. Les débits annoncés ne sont pas automatiquement des débits utiles individuels. La sécurité combine authentification, protection des interfaces, gestion des identités et journalisation sans négliger les composants externes."
+        },
+        {
+          "type": "note",
+          "variant": "warning",
+          "title": "6G",
+          "text": "Les travaux de recherche 6G sont évolutifs : ne pas présenter des objectifs ou propositions comme des fonctions universellement normalisées et déployées."
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "3GPP TS 23.501 — System architecture for the 5G System",
+      "url": "https://www.3gpp.org/dynareport/23501.htm",
+      "type": "standard"
+    },
+    {
+      "title": "3GPP TS 23.401 — Evolved Packet System",
+      "url": "https://www.3gpp.org/dynareport/23401.htm",
+      "type": "standard"
+    }
+  ],
+  "revisionSheet": {
+    "keyPoints": [
+      "4G : LTE et EPC ; 5G : NR et 5GC selon le mode de déploiement.",
+      "AMF : accès/mobilité ; SMF : sessions ; UPF : données.",
+      "Une tranche logique ne garantit pas seule une performance ou isolation."
+    ],
+    "formulas": [],
+    "commands": []
+  }
+}

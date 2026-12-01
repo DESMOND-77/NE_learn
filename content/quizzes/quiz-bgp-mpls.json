@@ -1,0 +1,101 @@
+{
+  "id": "quiz-bgp-mpls",
+  "title": "Quiz — BGP et transport MPLS",
+  "courseId": "bgp-mpls",
+  "level": 3,
+  "duration": "10–15 min",
+  "passingPercent": 70,
+  "questions": [
+    {
+      "id": "quiz-bgp-mpls-q1",
+      "type": "single",
+      "prompt": "Que transporte AS_PATH dans BGP ?",
+      "answer": 0,
+      "explanation": "AS_PATH décrit notamment les AS du chemin annoncé.",
+      "reasoning": "Identifier l’attribut de chemin inter-AS.",
+      "pitfalls": "Ne pas confondre chemin BGP et chemin physique exact.",
+      "courseRef": "bgp-mpls",
+      "topic": "bgp mpls",
+      "options": [
+        "Une séquence de systèmes autonomes",
+        "Une fréquence radio",
+        "Un mot de passe Wi-Fi"
+      ]
+    },
+    {
+      "id": "quiz-bgp-mpls-q2",
+      "type": "boolean",
+      "prompt": "Une session BGP établie prouve que toutes les routes attendues sont installées.",
+      "answer": false,
+      "explanation": "Les politiques et le next-hop peuvent empêcher leur installation.",
+      "reasoning": "Examiner routes reçues, sélection et table de routage.",
+      "pitfalls": "L’état de session n’est pas une preuve de bout en bout.",
+      "courseRef": "bgp-mpls",
+      "topic": "bgp mpls"
+    },
+    {
+      "id": "quiz-bgp-mpls-q3",
+      "type": "single",
+      "prompt": "Quelle opération MPLS remplace un label ?",
+      "answer": 0,
+      "explanation": "Swap remplace l’étiquette de tête selon la règle.",
+      "reasoning": "Différencier ajouter, remplacer et retirer.",
+      "pitfalls": "Push ajoute ; pop retire.",
+      "courseRef": "bgp-mpls",
+      "topic": "bgp mpls",
+      "options": [
+        "Swap",
+        "Push",
+        "Pop"
+      ]
+    },
+    {
+      "id": "quiz-bgp-mpls-q4",
+      "type": "boolean",
+      "prompt": "MPLS chiffre automatiquement les données.",
+      "answer": false,
+      "explanation": "MPLS n’assure pas en soi la confidentialité.",
+      "reasoning": "Séparer transfert et chiffrement.",
+      "pitfalls": "Isolation logique ne signifie pas chiffrement.",
+      "courseRef": "bgp-mpls",
+      "topic": "bgp mpls"
+    },
+    {
+      "id": "quiz-bgp-mpls-q5",
+      "type": "multiple",
+      "prompt": "Quels éléments vérifier si une route BGP manque ?",
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "Politique, next-hop et annonces sont des preuves utiles.",
+      "reasoning": "Contrôler chaque étape de l’échange.",
+      "pitfalls": "Une session seule ne suffit pas.",
+      "courseRef": "bgp-mpls",
+      "topic": "bgp mpls",
+      "options": [
+        "Politique d’import",
+        "Joignabilité du next-hop",
+        "Préfixes reçus",
+        "Couleur du routeur"
+      ]
+    },
+    {
+      "id": "quiz-bgp-mpls-q6",
+      "type": "single",
+      "prompt": "Quel type de session relie généralement deux AS distincts ?",
+      "answer": 0,
+      "explanation": "eBGP est généralement utilisé entre AS différents.",
+      "reasoning": "Comparer les numéros d’AS des voisins.",
+      "pitfalls": "iBGP désigne l’échange au sein d’un AS.",
+      "courseRef": "bgp-mpls",
+      "topic": "bgp mpls",
+      "options": [
+        "eBGP",
+        "iBGP",
+        "ARP"
+      ]
+    }
+  ]
+}

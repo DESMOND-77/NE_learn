@@ -1,0 +1,101 @@
+{
+  "id": "quiz-automatisation-reseau",
+  "title": "Quiz — Automatiser et superviser les réseaux",
+  "courseId": "automatisation-reseau",
+  "level": 3,
+  "duration": "10–15 min",
+  "passingPercent": 70,
+  "questions": [
+    {
+      "id": "quiz-automatisation-reseau-q1",
+      "type": "single",
+      "prompt": "Quel contrôle est utile avant d’automatiser ?",
+      "answer": 0,
+      "explanation": "La validation détecte les champs absents ou adresses invalides.",
+      "reasoning": "Contrôler les entrées avant d’agir.",
+      "pitfalls": "Un inventaire non validé peut propager des erreurs.",
+      "courseRef": "automatisation-reseau",
+      "topic": "automatisation reseau",
+      "options": [
+        "Valider l’inventaire",
+        "Utiliser une clé publique comme mot de passe",
+        "Désactiver tous les journaux"
+      ]
+    },
+    {
+      "id": "quiz-automatisation-reseau-q2",
+      "type": "boolean",
+      "prompt": "Une action idempotente est toujours sans erreur.",
+      "answer": false,
+      "explanation": "Idempotence ne garantit ni justesse ni sécurité.",
+      "reasoning": "Distinguer répétition et correction.",
+      "pitfalls": "Une mauvaise configuration peut elle aussi être stable.",
+      "courseRef": "automatisation-reseau",
+      "topic": "automatisation reseau"
+    },
+    {
+      "id": "quiz-automatisation-reseau-q3",
+      "type": "multiple",
+      "prompt": "Que préparer avant un changement ?",
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "Sauvegarde, retour arrière et portée sont essentiels.",
+      "reasoning": "Préparer la récupération avant l’écriture.",
+      "pitfalls": "Ne jamais publier les secrets.",
+      "courseRef": "automatisation-reseau",
+      "topic": "automatisation reseau",
+      "options": [
+        "Sauvegarde",
+        "Plan de retour arrière",
+        "Validation de portée",
+        "Secrets dans le dépôt public"
+      ]
+    },
+    {
+      "id": "quiz-automatisation-reseau-q4",
+      "type": "single",
+      "prompt": "Quel élément rend une alerte exploitable ?",
+      "answer": 0,
+      "explanation": "Une alerte doit être interprétable et conduire à une action.",
+      "reasoning": "Documenter unité, seuil, contexte et responsable.",
+      "pitfalls": "Un nombre sans unité peut être trompeur.",
+      "courseRef": "automatisation-reseau",
+      "topic": "automatisation reseau",
+      "options": [
+        "Une action associée et un seuil",
+        "Une couleur seule",
+        "Un message sans unité"
+      ]
+    },
+    {
+      "id": "quiz-automatisation-reseau-q5",
+      "type": "boolean",
+      "prompt": "SNMPv3 introduit des mécanismes de sécurité.",
+      "answer": true,
+      "explanation": "SNMPv3 définit notamment un modèle de sécurité utilisateur.",
+      "reasoning": "Comparer les capacités de sécurité des versions.",
+      "pitfalls": "Cela ne remplace pas une configuration correcte des accès.",
+      "courseRef": "automatisation-reseau",
+      "topic": "automatisation reseau"
+    },
+    {
+      "id": "quiz-automatisation-reseau-q6",
+      "type": "single",
+      "prompt": "Que garantit le mode lecture seule ?",
+      "answer": 0,
+      "explanation": "La lecture seule réduit la portée des changements mais ne supprime pas tous les risques.",
+      "reasoning": "Vérifier les permissions et le comportement réel.",
+      "pitfalls": "Une collecte peut toujours exposer des données sensibles.",
+      "courseRef": "automatisation-reseau",
+      "topic": "automatisation reseau",
+      "options": [
+        "Pas de changement intentionnel de configuration par cette opération",
+        "Absence totale de risque",
+        "Succès de tous les équipements"
+      ]
+    }
+  ]
+}

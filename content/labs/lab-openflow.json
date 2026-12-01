@@ -1,0 +1,210 @@
+{
+  "id": "lab-openflow",
+  "title": "TP avancé — Observer une règle OpenFlow",
+  "level": 4,
+  "difficulty": "Avancé",
+  "theme": "SDN / OpenFlow",
+  "duration": "90–120 min",
+  "tools": [
+    "Mininet",
+    "Open vSwitch",
+    "Linux"
+  ],
+  "summary": "Observer un flux local et tester une règle de blocage sur une topologie isolée.",
+  "objectives": [
+    "Observer le transfert sur un commutateur virtuel",
+    "Installer et supprimer une règle OpenFlow",
+    "Relier un symptôme à des compteurs et à une règle"
+  ],
+  "prerequisites": [
+    "Cours SDN, NFV et ingénierie réseau",
+    "Linux et bases Ethernet/IP",
+    "Mininet et Open vSwitch déjà installés dans une VM dédiée"
+  ],
+  "equipment": [
+    "VM Linux dédiée avec Mininet et Open vSwitch",
+    "Accès administrateur à la VM de test",
+    "Aucune connexion au réseau de production"
+  ],
+  "scenario": "Tu dois démontrer comment une règle du plan de données modifie la communication, puis restituer le comportement initial.",
+  "topology": {
+    "nodes": [
+      {
+        "id": "h1",
+        "label": "h1",
+        "type": "pc",
+        "x": 100,
+        "y": 150,
+        "detail": "10.0.0.1/8"
+      },
+      {
+        "id": "s1",
+        "label": "s1",
+        "type": "switch",
+        "x": 320,
+        "y": 150,
+        "detail": "Open vSwitch"
+      },
+      {
+        "id": "h2",
+        "label": "h2",
+        "type": "pc",
+        "x": 550,
+        "y": 150,
+        "detail": "10.0.0.2/8"
+      }
+    ],
+    "links": [
+      {
+        "from": "h1",
+        "to": "s1",
+        "label": "Ethernet virtuel"
+      },
+      {
+        "from": "s1",
+        "to": "h2",
+        "label": "Ethernet virtuel"
+      }
+    ]
+  },
+  "addressing": [
+    {
+      "device": "h1",
+      "interface": "h1-eth0",
+      "ip": "10.0.0.1",
+      "mask": "255.0.0.0",
+      "gateway": "—"
+    },
+    {
+      "device": "h2",
+      "interface": "h2-eth0",
+      "ip": "10.0.0.2",
+      "mask": "255.0.0.0",
+      "gateway": "—"
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "title": "Préparer une VM isolée",
+      "instructions": [
+        "Installer et vérifier Mininet et Open vSwitch selon leurs documentations officielles.",
+        "Utiliser une VM de laboratoire dédiée : les commandes avec sudo affectent son environnement réseau.",
+        "Lancer une topologie à un switch, deux hôtes, sans contrôleur distant et en mode autonome."
+      ],
+      "verification": "L’invite mininet> apparaît et les hôtes sont listés.",
+      "commands": [
+        {
+          "title": "Shell de la VM",
+          "language": "bash",
+          "code": "sudo mn --topo single,2 --mac --switch ovsk,failMode=standalone --controller none"
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "title": "Établir une référence",
+      "instructions": [
+        "Dans l’invite Mininet, lancer un ping entre h1 et h2.",
+        "Afficher les règles du switch depuis l’invite Mininet.",
+        "Conserver la sortie et relever les adresses avec net."
+      ],
+      "verification": "Ping réussi en mode autonome ; la table est consultable.",
+      "commands": [
+        {
+          "title": "Invite mininet>",
+          "language": "bash",
+          "code": "net\nh1 ping -c 3 10.0.0.2\nsh ovs-ofctl dump-flows s1"
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "title": "Introduire une panne ciblée",
+      "instructions": [
+        "Dans l’invite Mininet, ajouter une règle IP prioritaire qui élimine les paquets destinés à h2.",
+        "Relancer le ping et afficher les compteurs.",
+        "Ne pas interpréter cet exemple de règle locale comme un contrôleur SDN complet."
+      ],
+      "verification": "Le ping de h1 vers h2 échoue ; la règle prioritaire apparaît et son compteur de paquets augmente.",
+      "commands": [
+        {
+          "title": "Invite mininet>",
+          "language": "bash",
+          "code": "sh ovs-ofctl add-flow s1 \"priority=100,ip,nw_dst=10.0.0.2,actions=drop\"\nh1 ping -c 3 -W 1 10.0.0.2\nsh ovs-ofctl dump-flows s1"
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "title": "Corriger et nettoyer",
+      "instructions": [
+        "Supprimer uniquement la règle expérimentale avec correspondance stricte.",
+        "Relancer le ping et confirmer son rétablissement.",
+        "Quitter Mininet puis, uniquement dans la VM dédiée, nettoyer les résidus si nécessaire avec sudo mn -c."
+      ],
+      "verification": "La règle de priorité 100 a disparu et le ping refonctionne.",
+      "commands": [
+        {
+          "title": "Invite mininet>",
+          "language": "bash",
+          "code": "sh ovs-ofctl --strict del-flows s1 \"priority=100,ip,nw_dst=10.0.0.2\"\nsh ovs-ofctl dump-flows s1\nh1 ping -c 3 10.0.0.2\nexit"
+        }
+      ]
+    }
+  ],
+  "expectedResults": [
+    "Ping initial et final réussis.",
+    "Ping bloqué pendant la présence de la règle, compteur observable.",
+    "Règle supprimée et VM nettoyée."
+  ],
+  "commonErrors": [
+    {
+      "symptom": "Ping initial impossible",
+      "cause": "Mininet/OVS indisponible ou topologie incorrecte.",
+      "fix": "Vérifier l’installation, les interfaces et la sortie net dans une VM isolée."
+    },
+    {
+      "symptom": "La règle ne bloque pas",
+      "cause": "Règle absente, autre priorité ou mauvaise destination.",
+      "fix": "Lire dump-flows, le compteur et les adresses. Vérifier le comportement et la version d’OVS."
+    }
+  ],
+  "validation": {
+    "checklist": [
+      "VM isolée et outils préparés",
+      "Ping initial enregistré",
+      "Règle ajoutée et compteur observé",
+      "Ping bloqué documenté",
+      "Règle supprimée et ping rétabli"
+    ],
+    "question": {
+      "prompt": "Quelle preuve relie directement la règle au trafic bloqué ?",
+      "options": [
+        "Le compteur de la règle augmente pendant le test",
+        "Le nom du serveur change",
+        "Le câble est vert"
+      ],
+      "answer": 0
+    }
+  },
+  "correction": "Une règle de priorité 100 fait correspondre IPv4 et la destination 10.0.0.2 ; actions=drop élimine ces paquets. Un compteur qui augmente pendant le ping est un indice direct. Après suppression stricte, vérifier la table et le ping. Ce TP utilise OpenFlow en local et ne démontre ni contrôleur SDN ni haute disponibilité.",
+  "files": [
+    {
+      "name": "procedure-openflow.txt",
+      "type": "txt",
+      "content": "# VM de laboratoire isolée uniquement\nsudo mn --topo single,2 --mac --switch ovsk,failMode=standalone --controller none\n# Dans mininet>\nnet\nh1 ping -c 3 10.0.0.2\nsh ovs-ofctl dump-flows s1\nsh ovs-ofctl add-flow s1 \"priority=100,ip,nw_dst=10.0.0.2,actions=drop\"\nh1 ping -c 3 -W 1 10.0.0.2\nsh ovs-ofctl dump-flows s1\nsh ovs-ofctl --strict del-flows s1 \"priority=100,ip,nw_dst=10.0.0.2\"\nh1 ping -c 3 10.0.0.2\nexit\n"
+    }
+  ],
+  "references": [
+    {
+      "title": "Mininet — walkthrough",
+      "url": "https://mininet.org/walkthrough/"
+    },
+    {
+      "title": "Open vSwitch — documentation",
+      "url": "https://docs.openvswitch.org/"
+    }
+  ],
+  "integrationNote": "Exécution externe dans une VM Linux isolée avec Mininet et Open vSwitch installés par vos soins. NE_learn ne démarre ni Mininet ni un contrôleur ; la validation reste déclarative."
+}

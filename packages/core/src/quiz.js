@@ -48,9 +48,12 @@ export function validateQuestion(q) {
 export function sanitizeQuestion(q) {
   const { answer, ...rest } = q;
   const out = { ...rest };
-  if (q.type === 'match') out.pairs = q.pairs.map((p, i) => ({ id: i, left: p.left, right: p.right }));
+  // Le serveur fournit séparément des choix à identifiants opaques et mélangés.
+  if (q.type === 'match') out.pairs = q.pairs.map((p) => ({ left: p.left }));
   if (q.type === 'order') out.items = q.items.map((text, i) => ({ id: i, text }));
   delete out.explanation;
+  delete out.reasoning;
+  delete out.pitfalls;
   return out;
 }
 
@@ -75,7 +78,7 @@ export function gradeAnswer(question, response) {
       return Math.abs(n - question.answer) <= (question.tolerance ?? 1e-9);
     }
     case 'match': {
-      // response : { leftIndex: rightIndex } — les items de droite sont mélangés côté client.
+      // response interne : { leftIndex: rightIndex }, après décodage par le serveur.
       if (!response || typeof response !== 'object') return false;
       return question.pairs.every((_, i) => Number(response[i]) === i);
     }

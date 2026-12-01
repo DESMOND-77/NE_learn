@@ -1,0 +1,102 @@
+{
+  "id": "automatisation-reseau",
+  "title": "Automatiser et superviser les réseaux",
+  "subtitle": "Collecter des données, contrôler les changements et produire des preuves reproductibles.",
+  "level": 3,
+  "discipline": "ingénierie",
+  "duration": "105 min",
+  "prerequisites": [
+    "Bases Linux, JSON et Python",
+    "Notions de diagnostic réseau"
+  ],
+  "objectives": [
+    "Distinguer lecture, validation et changement",
+    "Analyser un inventaire JSON sans secret",
+    "Expliquer idempotence et contrôle des écarts",
+    "Préparer une supervision exploitable"
+  ],
+  "skills": [
+    "Python réseau",
+    "Validation d’inventaire",
+    "Supervision"
+  ],
+  "quizId": "quiz-automatisation-reseau",
+  "lessons": [
+    {
+      "id": "inventaire",
+      "title": "Données et inventaire",
+      "duration": "35 min",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Un inventaire recense équipements, rôles, adresses, versions et propriétaires. Le format et les contraintes doivent être validés avant utilisation : adresses valides, identifiants uniques et champs obligatoires."
+        },
+        {
+          "type": "paragraph",
+          "text": "Une collecte en lecture seule et un inventaire de test permettent de construire des contrôles reproductibles sans toucher aux équipements. Conserver les secrets hors des scripts et limiter les permissions du compte utilisé."
+        },
+        {
+          "type": "lab-link",
+          "labId": "lab-inventaire-python",
+          "text": "Mettre en pratique dans le TP guidé"
+        }
+      ]
+    },
+    {
+      "id": "changements",
+      "title": "Changements sûrs",
+      "duration": "35 min",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Séparer préparation, validation, prévisualisation, application et vérification. L’idempotence signifie que répéter une opération sur un état déjà conforme ne produit pas de modification supplémentaire ; elle ne garantit ni absence d’erreur ni sécurité."
+        },
+        {
+          "type": "paragraph",
+          "text": "Avant une action d’écriture, prévoir sauvegarde, fenêtre, autorisation, portée, preuve de résultat et plan de retour arrière testé. Les outils et API ont des comportements propres : consulter leur documentation et leur version."
+        }
+      ]
+    },
+    {
+      "id": "supervision",
+      "title": "Mesurer et alerter",
+      "duration": "35 min",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "La supervision combine disponibilité, performance, journaux et contexte métier. Identifier une mesure, une unité, une cadence, un seuil et un responsable ; éviter les alertes sans action possible."
+        },
+        {
+          "type": "paragraph",
+          "text": "SNMP expose des informations selon les capacités de l’équipement et la configuration ; SNMPv3 apporte des mécanismes de sécurité absents de modèles plus anciens. Contrôler aussi la protection du transport, les droits et les sources de télémétrie."
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Python — module ipaddress",
+      "url": "https://docs.python.org/3/library/ipaddress.html",
+      "type": "documentation"
+    },
+    {
+      "title": "RFC 3414 — USM for SNMPv3",
+      "url": "https://www.rfc-editor.org/rfc/rfc3414",
+      "type": "RFC"
+    },
+    {
+      "title": "Ansible — documentation",
+      "url": "https://docs.ansible.com/",
+      "type": "documentation"
+    }
+  ],
+  "revisionSheet": {
+    "keyPoints": [
+      "Valider les données avant toute écriture.",
+      "Idempotence ne signifie ni absence d’erreur ni absence de changement initial.",
+      "Une alerte utile a une mesure, une unité et une action."
+    ],
+    "formulas": [],
+    "commands": []
+  }
+}
